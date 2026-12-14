@@ -21,9 +21,11 @@ import os
 # Atkinson Hyperlegible TTFs: set ATK_DIR, or put them in ./fontwork
 _ATK_DIR = os.environ.get('ATK_DIR', 'fontwork')
 ATK = {400: os.path.join(_ATK_DIR, 'atkinson-400.ttf'), 700: os.path.join(_ATK_DIR, 'atkinson-700.ttf')}
-DEJAVU = {400: '/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf', 700: '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'}
+DEJAVU = {400: os.path.join(_ATK_DIR, 'DejaVuSans.ttf'), 700: os.path.join(_ATK_DIR, 'DejaVuSans-Bold.ttf')}
 EXTRA = {0x7F: ('Ω', 'dejavu'), 0x80: ('·', 'atk'), 0x81: ('−', 'atk'), 0x82: ('°', 'atk'), 0x83: ('–', 'atk'), 0x84: ('★', 'dejavu')}
 ASCII = ''.join(chr(c) for c in range(0x20, 0x7F))
+# Spanish UI: ¡ ¿ Á É Í Ó Ú Ñ Ü á é í ó ú ñ ü (Latin-1 codes, renderer is byte-based)
+ES = '\xa1\xbf\xc1\xc9\xd1\xda\xdc\xe1\xe9\xed\xf1\xf3\xfa\xfc'
 
 # name, weight, pixel size (CSS font-size at 1x), charset
 TITLE = ' %-.0123456789:ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz'
@@ -31,11 +33,11 @@ TITLE = ' %-.0123456789:ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz'
 FONTS = [
     ('dt_font_huge',  700, 70, ' -.0123456789HI', True),   # SWR readout
     ('dt_font_title', 700, 28, TITLE, True),
-    ('dt_font_big',   700, 20, ASCII + '\x7f\x80\x81\x83', False),
-    ('dt_font_body',  400, 13, ASCII + '\x7f\x80\x81\x82\x83', False),
-    ('dt_font_bodyb', 700, 13, ' %+-./0123456789:<>ABCDEFGHIJKLMNOPQRSTUVWXYZkmz\x7f\x80\x81', False),
-    ('dt_font_small', 400, 11, ASCII + '\x7f\x80\x81\x82\x83', False),
-    ('dt_font_smallb', 700, 11, ASCII + '\x7f\x80\x81\x82\x83', False),  # DipStick Lite small text
+    ('dt_font_big',   700, 20, ASCII + ES + '\x7f\x80\x81\x83', False),
+    ('dt_font_body',  400, 13, ASCII + ES + '\x7f\x80\x81\x82\x83', False),
+    ('dt_font_bodyb', 700, 13, ' %+-./0123456789:<>ABCDEFGHIJKLMNOPQRSTUVWXYZkmz' + ES + '\x7f\x80\x81', False),
+    ('dt_font_small', 400, 11, ASCII + ES + '\x7f\x80\x81\x82\x83', False),
+    ('dt_font_smallb', 700, 11, ASCII + ES + '\x7f\x80\x81\x82\x83', False),  # DipStick Lite small text
     ('dt_font_star16', 700, 16, '\x84', False),          # rating stars in lists
     ('dt_font_star24', 700, 24, '\x84', False),          # rating stars in Antenna Check
 ]
