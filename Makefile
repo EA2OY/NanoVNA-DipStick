@@ -52,7 +52,11 @@ endif
 
 # Enable this if you want link time optimizations (LTO)
 ifeq ($(USE_LTO),)
-  USE_LTO = no
+  ifeq ($(TARGET),F072)
+    USE_LTO = yes  # DipStick Lite ES: LTO ahorra ~1,8 KB (medido 2026-12)
+  else
+    USE_LTO = no
+  endif
 endif
 
 # If enabled, this option allows to compile the application in THUMB mode.
