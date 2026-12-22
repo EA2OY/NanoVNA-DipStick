@@ -1115,6 +1115,7 @@ typedef struct {
 } dt_result_t;
 void  dt_analyze(dt_result_t *out);
 float dt_swr_point(int i);
+float dt_s21_logmag_pt(int i);   // S21 (CH1) LOGMAG dB en el punto i (vista filtros Lite)
 // DipStick settings kept in config._reserved (see dt_ui.c)
 #define DT_CFG_FLAGS_RAW  config._reserved[1]
 #define DT_FLAG_Z75       0x10      // SWR and Smith against 75 ohm instead of 50

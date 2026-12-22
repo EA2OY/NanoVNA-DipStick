@@ -844,7 +844,7 @@ int main(int argc, char **argv) {
   }
   // issue #97: the settings live under Settings, as on the H4
   for (int g = 0; g < 4 && L.view != LV_MENU; g++) long_push();
-  expect("main menu: the screens, Calibrate, then Settings", l_list_len() == LM_MAIN_N && !strcmp(l_menu_label(LM_MAIN_N - 1), "Ajustes") && LM_MAIN_N <= L_ROWS + 1);
+  expect("main menu: the screens, Calibrate, then Settings", l_list_len() == LM_MAIN_N && !strcmp(l_menu_label(LM_MAIN_N - 1), "Ajustes") && LM_MAIN_N <= L_ROWS + 2);   // +Filtros S21: el menú principal crece a 10
   L.sel = LM_SET; push(); expect("Settings opens its own list", L.view == LV_SETTINGS && L.sel == 0 && l_list_len() == LM_SET_N);
   expect("Settings lists Generator to About", !strcmp(l_set_label(0), "Generador") && !strcmp(l_set_label(LM_SET_N - 1), "Acerca de"));
   long_push(); expect("long push in Settings: the main menu, on Settings", L.view == LV_MENU && L.sel == LM_SET);
@@ -1291,6 +1291,18 @@ int main(int argc, char **argv) {
     expect("first press: asks", L.view == LV_KEYPAD && L.kp_armed && slots[L_CUSTOM_SLOT]._reserved == DT_CAL_IMPORTED); screen("custom_replace");
     keyl("MHz"); expect("second press: replaced", L.view == LV_CHECK && slots[L_CUSTOM_SLOT]._reserved == DT_CAL_CUSTOM && dt_custom_lo == 50000000U);
     l_go(LV_MENU, 0);
+  }
+  { // preview vista filtros S21: paso-banda sintético en CH1 (measured[1])
+    l_open_band(11);
+    L.have = true;
+    freq_t fc = (frequency0 + frequency1) / 2, hw = (frequency1 - frequency0) / 8;
+    for (int i = 0; i < sweep_points; i++) {
+      freq_t f = getFrequency(i);
+      float x = (float)((f > fc) ? (f - fc) : (fc - f)) / (float)hw;
+      measured[1][i][0] = 1.0f / (1.0f + x*x*x*x);
+      measured[1][i][1] = 0.0f;
+    }
+    l_go(LV_S21, 0); L.dirty = true; screen("s21_preview");
   }
   { char m[128]; snprintf(m, sizeof m, "every character drawn is in its font (missing: \"%s\")", l_missing_ch);
     expect(m, l_missing == 0); }

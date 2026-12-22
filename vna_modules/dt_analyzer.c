@@ -405,6 +405,15 @@ float dt_swr_point(int i) {
   return dt_swr_at(i);
 }
 
+// S21 (CH1) LOGMAG en dB en el punto i, para la vista de filtros de Lite.
+// measured[1] siempre se rellena (el barrido cubre los 2 canales); logmag es visible aquí (plot.c).
+float dt_s21_logmag_pt(int i) {
+  if (i < 0) i = 0;
+  if (i >= sweep_points) i = sweep_points - 1;
+  const float *v = measured[1][i];
+  return vna_log10f_x_10(v[0]*v[0] + v[1]*v[1]);   // 10*log10(|S21|^2) = 20*log10|S21|
+}
+
 float dt_swr_at_freq(freq_t f) {
   if (frequency1 <= frequency0 || sweep_points < 2) return dt_swr_point(0);
   if (f <= frequency0) return dt_swr_point(0);
