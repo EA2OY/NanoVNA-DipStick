@@ -634,6 +634,21 @@ static void prepare_filter(uint8_t type, uint8_t update_mask) {
   invalidate_rect(STR_MEASURE_X                        , STR_MEASURE_Y,
                   STR_MEASURE_X + 3 * STR_MEASURE_WIDTH, STR_MEASURE_Y + 10 * STR_MEASURE_HEIGHT);
 }
+
+// --- Accessors for the DipStick Lite UI (S21 filter view) ---
+// s21_filter and s21logmag are file-local; the Lite UI (dtl_ui.c, pulled in through ui.c)
+// reads the filter results and the S21 LOGMAG trace through these thin public wrappers.
+float dt_s21_logmag(int i) { if (i < 0) i = 0; if (i >= sweep_points) i = sweep_points - 1; return s21logmag((uint16_t)i); }
+float dt_s21_vmax(void)    { return s21_filter->vmax; }
+float dt_s21_fmax(void)    { return s21_filter->fmax; }
+float dt_s21_fcenter(void) { return s21_filter->f_center; }
+float dt_s21_bw3(void)     { return s21_filter->bw_3dB; }
+float dt_s21_bw6(void)     { return s21_filter->bw_6dB; }
+float dt_s21_q(void)       { return s21_filter->q; }
+float dt_s21_lo3(void)     { return s21_filter->lo_pass.f[_3dB]; }
+float dt_s21_hi3(void)     { return s21_filter->hi_pass.f[_3dB]; }
+float dt_s21_decade(void)  { return s21_filter->hi_pass.decade; }
+float dt_s21_octave(void)  { return s21_filter->hi_pass.octave; }
 #endif // __S21_MEASURE__
 
 #ifdef __S11_CABLE_MEASURE__
