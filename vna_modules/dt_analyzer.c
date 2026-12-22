@@ -59,7 +59,7 @@ const dt_band_t dt_bands[DT_BANDS_ALL] = {
 #endif
 #ifdef DT_CUSTOM_RANGE
   // The range the user typed (DT_BAND_CUSTOM). Its edges are dt_custom_lo and dt_custom_hi.
-  {0, 0, "Custom"},
+  {0, 0, "Personalizado"},
 #endif
 };
 

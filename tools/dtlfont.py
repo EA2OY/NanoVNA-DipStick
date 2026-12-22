@@ -115,7 +115,8 @@ def main():
     used = used_chars()
     extras = set(chr(c) for c in range(0x7f, 0x85)) & used
     ascii_ = set(chr(c) for c in range(0x20, 0x7f))
-    keep = {'dt_font_smallb': ascii_ | extras, 'dt_font_big': (used & ascii_) | extras,
+    accents = used - ascii_ - extras   # tildes/ñ/¿¡ (Latin-1) que usa la UI en español
+    keep = {'dt_font_smallb': ascii_ | extras | accents, 'dt_font_big': (used & ascii_) | extras | accents,
             'dt_font_huge': set(chr(c) for c in range(0x20, 0x80))}
     out = {n: subset(fonts[n], keep[n]) for n in FONTS}
 
