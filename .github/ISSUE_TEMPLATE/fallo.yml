@@ -1,0 +1,35 @@
+name: Algo no funciona / Bug report
+description: Cuéntame qué falla en DipStick Lite ES. In English is fine too.
+labels: ["bug"]
+body:
+  - type: input
+    id: version
+    attributes:
+      label: Versión / Version
+      description: El nombre del archivo que grabaste. Si lo compilaste tú, dilo.
+      placeholder: NanoVNA-H_DipStick-Lite-ES-0.18.bin
+    validations:
+      required: true
+  - type: input
+    id: aparato
+    attributes:
+      label: Aparato / Unit
+      description: Esta versión es solo para el NanoVNA-H de 2,8 pulgadas. Si la etiqueta trasera trae versión de hardware, ponla. No pongas el número de serie.
+      placeholder: NanoVNA-H 2,8"
+    validations:
+      required: true
+  - type: textarea
+    id: que
+    attributes:
+      label: Qué pasa y cómo repetirlo / What happens and how to reproduce it
+      placeholder: |
+        1. Pantalla y banda
+        2. Qué tienes conectado y si está calibrado
+        3. Qué esperabas y qué hace
+    validations:
+      required: true
+  - type: textarea
+    id: extra
+    attributes:
+      label: Fotos o mensajes / Photos or messages
+      description: Una foto de la pantalla ayuda mucho. Si falla al grabar, pega lo que dice dfu-util.

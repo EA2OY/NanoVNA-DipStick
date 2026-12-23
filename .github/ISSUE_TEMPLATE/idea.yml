@@ -1,0 +1,11 @@
+name: Una idea / Feature request
+description: Algo que te gustaría ver en DipStick Lite ES.
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: Qué te gustaría y para qué / What you would like and why
+      description: Al chip le quedan unos 4,8 KB libres, así que las ideas pequeñas tienen más opciones.
+    validations:
+      required: true

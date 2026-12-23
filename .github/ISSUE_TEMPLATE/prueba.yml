@@ -1,0 +1,24 @@
+name: Lo he probado en mi NanoVNA-H / Tested on my unit
+description: Dime qué funciona y qué no. Lo que más falta hace es comparar S21 y LC con otro instrumento.
+labels: ["prueba en aparato"]
+body:
+  - type: input
+    id: version
+    attributes:
+      label: Versión y aparato / Version and unit
+      placeholder: ES 0.18, NanoVNA-H 2,8"
+    validations:
+      required: true
+  - type: textarea
+    id: bien
+    attributes:
+      label: Funciona / Works
+  - type: textarea
+    id: mal
+    attributes:
+      label: No funciona o es raro / Does not work or looks odd
+  - type: textarea
+    id: comparacion
+    attributes:
+      label: Comparación con otro instrumento / Compared with another instrument
+      description: Qué mediste, qué marcó cada uno y a qué frecuencia.
