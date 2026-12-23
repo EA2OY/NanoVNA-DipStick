@@ -1117,7 +1117,8 @@ void  dt_analyze(dt_result_t *out);
 float dt_swr_point(int i);
 float dt_s21_logmag_pt(int i);
 float dt_s11_logmag_pt(int i);   // S11 (CH0) LOGMAG dB (Profi-lite)
-float dt_s11_phase_pt(int i);    // S11 (CH0) fase en grados (Profi-lite)   // S21 (CH1) LOGMAG dB en el punto i (vista filtros Lite)
+float dt_s11_phase_pt(int i);    // S11 (CH0) fase en grados (Profi-lite)
+float dt_s11_reactance_pt(int i); // S11 (CH0) reactancia X ohm (medidor LC)   // S21 (CH1) LOGMAG dB en el punto i (vista filtros Lite)
 // DipStick settings kept in config._reserved (see dt_ui.c)
 #define DT_CFG_FLAGS_RAW  config._reserved[1]
 #define DT_FLAG_Z75       0x10      // SWR and Smith against 75 ohm instead of 50

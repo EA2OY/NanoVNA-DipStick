@@ -426,6 +426,12 @@ float dt_s11_phase_pt(int i) {
   const float *v = measured[0][i];
   return vna_atan2f_deg(v[1], v[0]);
 }
+// Reactancia X (ohm) de S11 en el punto i, para el medidor LC
+float dt_s11_reactance_pt(int i) {
+  if (i < 0) i = 0;
+  if (i >= sweep_points) i = sweep_points - 1;
+  return reactance(i, measured[0][i]);
+}
 
 float dt_swr_at_freq(freq_t f) {
   if (frequency1 <= frequency0 || sweep_points < 2) return dt_swr_point(0);

@@ -56,7 +56,7 @@ static void l_theme_apply(void) { l_theme = l_themes[l_theme_idx()]; }
 #define C_BAD    (l_theme.bad)
 #define C_KEY    (l_theme.key)
 
-enum { LV_MENU, LV_CHECK, LV_BANDS, LV_TUNE, LV_CHART, LV_CABLE, LV_COAX, LV_CAL_SETUP, LV_CAL_STEP, LV_CAL_DONE, LV_ABOUT, LV_HF, LV_SMITH, LV_KEYPAD, LV_SETTINGS, LV_S21, LV_MBAND, LV_PROFI };
+enum { LV_MENU, LV_CHECK, LV_BANDS, LV_TUNE, LV_CHART, LV_CABLE, LV_COAX, LV_CAL_SETUP, LV_CAL_STEP, LV_CAL_DONE, LV_ABOUT, LV_HF, LV_SMITH, LV_KEYPAD, LV_SETTINGS, LV_S21, LV_MBAND, LV_PROFI, LV_LC };
 // PC link: USB or the board's serial pins, the stock CONNECTION setting. A unit
 // that had it on SERIAL before DipStick went in answers nothing over USB, and
 // the stock menu that changes it is gone (issue #20), so the menu lists it.
@@ -70,11 +70,11 @@ enum { LV_MENU, LV_CHECK, LV_BANDS, LV_TUNE, LV_CHART, LV_CABLE, LV_COAX, LV_CAL
 #endif
 // One table for both lists: the main menu is the entries up to Settings, and
 // the Settings list is the ones after it (LM_GEN on), as on the H4 (issue #97)
-enum { LM_CHECK, LM_TUNE, LM_CHART, LM_SMITH_E LM_HF, LM_CABLE, LM_COAX, LM_CAL, LM_S21, LM_MBAND, LM_PROFI, LM_SET, LM_GEN, LM_ROT, LM_THEME, LM_JOG, LM_PWR, LM_ITU, LM_LINK, LM_TOUCH, LM_DFU, LM_ABOUT, LM_COUNT };
+enum { LM_CHECK, LM_TUNE, LM_CHART, LM_SMITH_E LM_HF, LM_CABLE, LM_COAX, LM_CAL, LM_S21, LM_MBAND, LM_PROFI, LM_LC, LM_SET, LM_GEN, LM_ROT, LM_THEME, LM_JOG, LM_PWR, LM_ITU, LM_LINK, LM_TOUCH, LM_DFU, LM_ABOUT, LM_COUNT };
 #define LM_MAIN_N  LM_GEN                  // entries on the main menu
 #define LM_SET_N   (LM_COUNT - LM_GEN)     // entries under Settings
 static const char *const l_menu[LM_COUNT] = {
-  "Medidor de antenas", "Modo ajuste", "Gráfica ROE", LM_SMITH_S "Resumen HF", "Medidor de cables", "Test de coax", "Calibrar", "Filtros S21", "Multibanda", "Profi S11", "Ajustes", "Generador", "Pantalla", "Tema", "Jog", "Al encender", "Región UI", "Enlace PC", "Cal. táctil", "Firmware", "Acerca de"
+  "Medidor de antenas", "Modo ajuste", "Gráfica ROE", LM_SMITH_S "Resumen HF", "Medidor de cables", "Test de coax", "Calibrar", "Filtros S21", "Multibanda", "Profi S11", "Medidor LC", "Ajustes", "Generador", "Pantalla", "Tema", "Jog", "Al encender", "Región UI", "Enlace PC", "Cal. táctil", "Firmware", "Acerca de"
 };
 
 // ITU region, coded as on the H4: 0 or 1 = Region 2, 2 = Region 1, 3 = Region 3
@@ -1116,6 +1116,30 @@ static void l_profi_screen(void) {
   l_keys("MENÚ", fmt ? "LOGMAG" : "FASE", NULL, "BANDAS");
 }
 
+// ---- Medidor LC (DipStick Lite): L o C desde la reactancia de S11 en el marcador ----
+// Conecta la componente a CH0 (calibra antes). X>0 y sube -> L = X/(2*pi*f); X<0 -> C = 1/(2*pi*f*|X|).
+static void l_lc_screen(void) {
+  char b[44];
+  l_title("MEDIDOR LC", dt_band >= 0 ? dt_bands[dt_band].name : NULL);
+  int n = sweep_points;
+  if (L.marker < 0) L.marker = 0;
+  if (L.marker >= n) L.marker = n - 1;
+  if (!l_live) l_fill(0, L_BAR_H, L_W, L_KEYS_Y - L_BAR_H, C_BG);
+  freq_t f = getFrequency(L.marker);
+  float x = dt_s11_reactance_pt(L.marker);
+  float w = 6.2831853f * (float)f;                 // 2*pi*f
+  l_text(8, 44, 0, 1, C_MUTED, C_BG, "Reactancia en el marcador:");
+  plot_printf(b, sizeof b, "%+.1f ohm a %.3f MHz", ARG_F(x), ARG_F((float)f / 1e6f));
+  l_text(8, 60, 0, 2, C_TEXT, C_BG, b);
+  if (x > 1.0f && w > 0) { float Lh = x / w * 1e6f; plot_printf(b, sizeof b, "L %.2f uH", ARG_F(Lh)); }
+  else if (x < -1.0f && w > 0) { float Cf = 1.0f / (-x * w) * 1e12f; plot_printf(b, sizeof b, "C %.1f pF", ARG_F(Cf)); }
+  else strcpy(b, "X muy baja");
+  l_textf(L_W / 2, 130, 1, 4, C_ACCENT, C_BG, 220, b);
+  l_text(8, 200, 0, 1, C_MUTED, C_BG, "Componente en CH0. Calibra");
+  l_text(8, 212, 0, 1, C_MUTED, C_BG, "antes (OSL) para más precisión.");
+  l_keys("MENÚ", "BANDA-", "BANDA+", "BANDAS");
+}
+
 #ifdef DT_LITE_SMITH
 // One point of a circle outline, drawn only where it falls inside the chart
 #define L_SM_CX (L_W / 2)
@@ -1501,6 +1525,7 @@ static void l_render(void) {
     case LV_S21:      l_s21_screen(); break;
     case LV_MBAND:    l_mband_screen(); break;
     case LV_PROFI:    l_profi_screen(); break;
+    case LV_LC:    l_lc_screen(); break;
 #ifdef DT_LITE_SMITH
     case LV_SMITH:     l_smith_screen(); break;
 #endif
@@ -1539,6 +1564,7 @@ static void l_back(void) {
     case LV_SETTINGS: l_go(LV_MENU, LM_SET); break;
     case LV_ABOUT: l_go(LV_SETTINGS, LM_ABOUT - LM_GEN); break;
     case LV_CABLE: l_save_coax(); l_go(LV_MENU, LM_CABLE); break;
+    case LV_LC: l_go(LV_MENU, LM_LC); break;
     case LV_PROFI: l_go(LV_MENU, LM_PROFI); break;
     case LV_MBAND: l_go(LV_MENU, LM_MBAND); break;
     case LV_S21: l_go(LV_MENU, LM_S21); break;
@@ -1575,6 +1601,7 @@ static void l_select(void) {
         case LM_CAL:   l_go(LV_CAL_SETUP, 0); break;
         case LM_S21: if (dt_band < 0) { l_go(LV_BANDS, 5); break; } l_open_band(dt_band); l_go(LV_S21, 0); break;
         case LM_PROFI: if (dt_band < 0) { l_go(LV_BANDS, 5); break; } l_open_band(dt_band); l_go(LV_PROFI, 0); break;
+        case LM_LC: if (dt_band < 0) { l_go(LV_BANDS, 5); break; } l_open_band(dt_band); l_go(LV_LC, 0); break;
         case LM_MBAND: {
           int sa = dt_cal_slot_for(1500000, 31000000), sb = dt_cal_slot_for(45000000, 475000000);
           int s = sa >= 0 ? sa : sb;
@@ -1657,7 +1684,7 @@ static void l_move(int dir) {
       break;
     }
     case LV_MBAND: { int t = L.top + dir; if (t < 0) t = 0; L.top = t; L.dirty = true; break; }
-    case LV_CHART: case LV_SMITH: case LV_HF: case LV_S21: case LV_PROFI: L.marker += dir * (sweep_points > 60 ? 2 : 1); L.live = true; break;
+    case LV_CHART: case LV_SMITH: case LV_HF: case LV_S21: case LV_PROFI: case LV_LC: L.marker += dir * (sweep_points > 60 ? 2 : 1); L.live = true; break;
     case LV_TUNE: {
       freq_t st = l_tune_steps[L.tune_step], f = L.tune_f;
       if (dir > 0 && f + st <= FREQUENCY_MAX) f += st;
@@ -1701,7 +1728,7 @@ static void l_key(int k) {
     return;
   }
   switch (L.view) {
-    case LV_CHECK: case LV_CHART: case LV_SMITH: case LV_S21: case LV_MBAND:    // MENU, BAND-, BAND+, BANDS (CAL when not calibrated)
+    case LV_CHECK: case LV_CHART: case LV_SMITH: case LV_S21: case LV_MBAND: case LV_LC:    // MENU, BAND-, BAND+, BANDS (CAL when not calibrated)
       if (k == 0) l_back();
       if (k == 1) l_band_step(-1);
       if (k == 2) l_band_step(1);
