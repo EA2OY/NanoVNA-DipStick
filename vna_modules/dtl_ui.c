@@ -128,6 +128,7 @@ static struct {
   float cx_z0;
   dt_cable_t cx;
   int16_t marker;                        // SWR chart marker point
+  int16_t marker2;                       // segundo marcador (toque en la gráfica); D = delta entre los dos
   freq_t tune_f;
   float tune_swr, tune_r, tune_x, tune_best;
   dt_result_t res;
@@ -432,7 +433,7 @@ static void l_open_band(int b) {
     config_save();
   }
   L.have = false;
-  L.marker = sweep_points / 2;
+  L.marker = L.marker2 = sweep_points / 2;
 }
 
 static void l_band_step(int dir) {
@@ -562,7 +563,7 @@ static void l_hf_open(void) {
     set_sweep_frequency(ST_STOP, L_HF_HI);
     dt_enter();
   }
-  L.marker = sweep_points / 2;
+  L.marker = L.marker2 = sweep_points / 2;
   l_go(LV_HF, 0);
 }
 // Lowest SWR inside band b. The 60, 30, 17 and 12 m bands are narrower than one
@@ -993,8 +994,14 @@ static void l_chart_screen(void) {
   }
   if (L.marker < 0) L.marker = 0;
   if (L.marker >= n) L.marker = n - 1;
+  if (L.marker2 < 0) L.marker2 = 0;
+  if (L.marker2 >= n) L.marker2 = n - 1;
   if (L.have && n > 1) {
     l_curve(gx, gy, gw, gh, 4.0f, grid, gcol, 4, gx + L.marker * (gw - 2) / (n - 1));
+    l_fill(gx + L.marker2 * (gw - 2) / (n - 1), gy, 1, gh, C_GOOD);            // marker 2
+    freq_t df = L.marker2 >= L.marker ? getFrequency(L.marker2) - getFrequency(L.marker) : getFrequency(L.marker) - getFrequency(L.marker2);
+    plot_printf(b, sizeof b, "D %.3f MHz", ARG_F((float)df / 1e6f));
+    l_textf(L_W - 8, gy + gh - 9, 2, 1, C_MUTED, C_BG, 160, b);
     float v = dt_swr_point(L.marker);
     plot_printf(b, sizeof b, "%.3f MHz", ARG_F((float)getFrequency(L.marker) / 1e6f));
     l_textf(8, L_BAR_H + 6, 0, 1, C_TEXT, C_BG, 100, b);
@@ -1041,8 +1048,16 @@ static void l_s21_screen(void) {
   }
   if (L.marker < 0) L.marker = 0;
   if (L.marker >= n) L.marker = n - 1;
-  if (L.have && n > 1) l_curve_db(gx, gy, gw, gh, 0.0f, -60.0f, grid, gcol, 4, gx + L.marker * (gw - 2) / (n - 1));
-  else for (int k = 0; k < 4; k++) l_fill(gx, grid[k], gw, 1, gcol[k]);
+  if (L.marker2 < 0) L.marker2 = 0;
+  if (L.marker2 >= n) L.marker2 = n - 1;
+  if (L.have && n > 1) {
+    l_curve_db(gx, gy, gw, gh, 0.0f, -60.0f, grid, gcol, 4, gx + L.marker * (gw - 2) / (n - 1));
+    l_fill(gx + L.marker2 * (gw - 2) / (n - 1), gy, 1, gh, C_GOOD);            // marker 2
+    freq_t df = L.marker2 >= L.marker ? getFrequency(L.marker2) - getFrequency(L.marker) : getFrequency(L.marker) - getFrequency(L.marker2);
+    float dv = dt_s21_logmag_pt(L.marker2) - dt_s21_logmag_pt(L.marker); if (dv < 0) dv = -dv;
+    plot_printf(b, sizeof b, "D %.3f MHz  %.1f dB", ARG_F((float)df / 1e6f), ARG_F(dv));
+    l_textf(L_W - 8, gy + gh - 9, 2, 1, C_MUTED, C_BG, 160, b);
+  } else for (int k = 0; k < 4; k++) l_fill(gx, grid[k], gw, 1, gcol[k]);
   plot_printf(b, sizeof b, "%.3f MHz", ARG_F((float)getFrequency(L.marker) / 1e6f));
   l_textf(8, L_BAR_H + 6, 0, 1, C_TEXT, C_BG, 110, b);
   plot_printf(b, sizeof b, "%.1f dB", ARG_F(dt_s21_logmag_pt(L.marker)));
@@ -1708,7 +1723,9 @@ static void l_touch(int x, int y) {
   if (L.view == LV_COAX && L.cx_step == 0 && y >= 108 && y < 136) {   // tap STEP: 0.1, 1, 10
     L.cx_lstep = (L.cx_lstep + 1) % 3; L.live = true; return;
   }
-  if ((L.view == LV_CHART || (L.view == LV_HF && L.hf_ok && y < 180)) && y > L_BAR_H) {   // HF: the chart, not the band table          // tap the chart: move the marker there
+  if ((L.view == LV_CHART || L.view == LV_S21) && y > L_BAR_H) {   // tap the chart: place marker 2 (the jog moves marker 1)
+    if (x >= L_CHART_X && x < L_CHART_X + L_CHART_W) { L.marker2 = (x - L_CHART_X) * (sweep_points - 1) / (L_CHART_W - 1); L.live = true; }
+  } else if ((L.view == LV_HF && L.hf_ok && y < 180) && y > L_BAR_H) {   // HF: the chart, not the band table
     if (x >= L_CHART_X && x < L_CHART_X + L_CHART_W) { L.marker = (x - L_CHART_X) * (sweep_points - 1) / (L_CHART_W - 1); L.live = true; }
   }
 }

@@ -1303,7 +1303,8 @@ int main(int argc, char **argv) {
       measured[1][i][0] = 1.0f / (1.0f + x*x*x*x);
       measured[1][i][1] = 0.0f;
     }
-    l_go(LV_S21, 0); L.dirty = true; screen("s21_preview");
+    L.marker2 = L.marker + 22;   // segundo marcador desplazado (como tras un toque)
+    l_go(LV_S21, 0); L.dirty = true; screen("s21_dual");
   }
   { // preview de temas: menú en cada paleta
     static const char *const tn[3] = {"noche", "clasico", "dia"};
