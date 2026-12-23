@@ -530,7 +530,7 @@ int main(int argc, char **argv) {
   attached = PART_LOAD; keyl("MEDIR"); expect("a LOAD at the SHORT step is caught", L.cal_warn == 3 && L.cal_step == 1); screen("cal_wrong_part");
   attached = PART_OPEN; keyl("MEDIR"); expect("an OPEN at the SHORT step is caught", L.cal_warn == 1 && L.cal_step == 1);
   attached = PART_SHORT; keyl("MEDIR"); attached = PART_LOAD; keyl("MEDIR");
-  expect("calibrated and saved", L.view == LV_CAL_DONE && !L.cal_bad && slot_used[0]); screen("cal_done");
+  keyl("MEDIR"); keyl("MEDIR"); expect("calibrated and saved", L.view == LV_CAL_DONE && !L.cal_bad && slot_used[0]); screen("cal_done");
   printf("1a2. The same part twice, then IGNORE: no calibration may be saved from it\n");
   { bool keep = slot_used[0]; properties_t ks = slots[0];
     slot_used[0] = false;
@@ -542,7 +542,7 @@ int main(int argc, char **argv) {
     expect("the LOAD step refuses it: OPEN and SHORT read alike", L.view == LV_CAL_STEP && L.cal_warn == 5 && !slot_used[0]);
     keyl("REHACER"); expect("REDO starts again from the OPEN step", L.cal_step == 0 && !L.cal_warn);
     attached = PART_OPEN; keyl("MEDIR"); attached = PART_SHORT; keyl("MEDIR"); attached = PART_LOAD; keyl("MEDIR");
-    expect("then a correct calibration saves", L.view == LV_CAL_DONE && slot_used[0]);
+    keyl("MEDIR"); keyl("MEDIR"); expect("then a correct calibration saves", L.view == LV_CAL_DONE && slot_used[0]);
     slots[0] = ks; slot_used[0] = keep; }
   printf("1b. A unit with a small raw signal (issue #45): the right parts give no warning\n");
   {
@@ -552,16 +552,16 @@ int main(int argc, char **argv) {
     expect("calibration started", L.view == LV_CAL_STEP && L.cal_step == 0);
     attached = PART_OPEN; keyl("MEDIR"); expect("OPEN: no warning", L.cal_warn == 0 && L.cal_step == 1);
     attached = PART_SHORT; keyl("MEDIR"); expect("SHORT: no warning", L.cal_warn == 0 && L.cal_step == 2);
-    attached = PART_LOAD; keyl("MEDIR"); expect("LOAD: no warning, calibrated and saved", L.view == LV_CAL_DONE && !L.cal_bad && slot_used[0]);
+    attached = PART_LOAD; keyl("MEDIR"); keyl("MEDIR"); keyl("MEDIR"); expect("LOAD: no warning, calibrated and saved", L.view == LV_CAL_DONE && !L.cal_bad && slot_used[0]);
     long_push(); L.sel = LM_CAL; push(); push();
     attached = PART_OPEN; keyl("MEDIR"); attached = PART_LOAD; keyl("MEDIR");
     expect("a LOAD at the SHORT step is still caught on this unit", L.cal_warn == 3 && L.cal_step == 1);
     attached = PART_SHORT; keyl("MEDIR"); attached = PART_LOAD; keyl("MEDIR");
-    expect("calibrated again", L.view == LV_CAL_DONE && !L.cal_bad);
+    keyl("MEDIR"); keyl("MEDIR"); expect("calibrated again", L.view == LV_CAL_DONE && !L.cal_bad);
     raw_scale = 1.0;
     long_push(); L.sel = LM_CAL; push(); push();
     attached = PART_OPEN; keyl("MEDIR"); attached = PART_SHORT; keyl("MEDIR"); attached = PART_LOAD; keyl("MEDIR");
-    expect("back on a normal unit: calibrated and saved", L.view == LV_CAL_DONE && !L.cal_bad && slot_used[0]);
+    keyl("MEDIR"); keyl("MEDIR"); expect("back on a normal unit: calibrated and saved", L.view == LV_CAL_DONE && !L.cal_bad && slot_used[0]);
     (void)keep;
   }
   printf("1c. The wrong-part check against readings recorded from a real 2.8\" H, all three ranges\n");
@@ -577,7 +577,7 @@ int main(int argc, char **argv) {
       CALSTART(); expect(T("started on the range"), L.view == LV_CAL_STEP && L.cal_step == 0 && L.cal_range == r);
       attached = PART_OPEN; keyl("MEDIR"); attached = PART_SHORT; keyl("MEDIR");
       expect(T("OPEN then SHORT accepted"), L.cal_step == 2 && !L.cal_warn);
-      attached = PART_LOAD; keyl("MEDIR"); expect(T("LOAD accepted, calibration done"), L.view == LV_CAL_DONE);
+      attached = PART_LOAD; keyl("MEDIR"); keyl("MEDIR"); keyl("MEDIR"); expect(T("LOAD accepted, calibration done"), L.view == LV_CAL_DONE);
       CALSTART(); attached = PART_LOAD; keyl("MEDIR"); expect(T("LOAD at the OPEN step passes for now"), L.cal_step == 1 && !L.cal_warn);
       attached = PART_SHORT; keyl("MEDIR");
       if (L.cal_warn == 4) expect(T("...and is caught at the SHORT step"), 1);
@@ -601,7 +601,7 @@ int main(int argc, char **argv) {
 #define CALSTART() do { for (int g = 0; g < 4 && L.view != LV_MENU; g++) long_push(); L.sel = LM_CAL; push(); L.sel = 2; push(); } while (0)
   CALSTART(); attached = PART_OPEN; keyl("MEDIR"); attached = PART_SHORT; keyl("MEDIR");
   expect("weak unit: OPEN then SHORT accepted", L.cal_step == 2 && !L.cal_warn);
-  attached = PART_LOAD; keyl("MEDIR"); expect("weak unit: LOAD accepted, calibration done", L.view == LV_CAL_DONE);
+  attached = PART_LOAD; keyl("MEDIR"); keyl("MEDIR"); keyl("MEDIR"); expect("weak unit: LOAD accepted, calibration done", L.view == LV_CAL_DONE);
   CALSTART(); attached = PART_LOAD; keyl("MEDIR"); attached = PART_SHORT; keyl("MEDIR");
   expect("weak unit: LOAD at the OPEN step caught at the SHORT step", L.cal_warn == 4);
   keyl("IGNORAR"); expect("...and that warning can be ignored", L.cal_step == 2 && !L.cal_warn);
@@ -611,7 +611,7 @@ int main(int argc, char **argv) {
   CALSTART(); attached = PART_OPEN; keyl("MEDIR"); attached = PART_SHORT; keyl("MEDIR"); keyl("MEDIR");
   expect("weak unit: SHORT left on at the LOAD step caught", L.cal_warn == 2);
   attached = PART_OPEN; keyl("MEDIR"); expect("weak unit: OPEN at the LOAD step caught, as OPEN and LOAD alike", L.cal_step == 2 && L.cal_warn == 4);
-  keyl("IGNORAR"); expect("...IGNORE finishes the calibration all the same", L.view == LV_CAL_DONE);
+  keyl("IGNORAR"); keyl("MEDIR"); keyl("MEDIR"); expect("...IGNORE finishes the calibration all the same", L.view == LV_CAL_DONE);
 #undef CALSTART
   real_h = 0; load_scale = 1.0;
   for (int r = 2; r >= 0; r--) { for (int g = 0; g < 4 && L.view != LV_MENU; g++) long_push(); L.sel = LM_CAL; push(); L.sel = r; push(); attached = PART_OPEN; keyl("MEDIR"); attached = PART_SHORT; keyl("MEDIR"); attached = PART_LOAD; keyl("MEDIR"); }
@@ -1078,7 +1078,7 @@ int main(int argc, char **argv) {
     expect("ADS-B is the fourth range", L.view == LV_CAL_SETUP && L.sel == 3); screen("adsb_cal_setup");
     push(); expect("ADS-B/23cm cal sweeps 940-1300 MHz", frequency0 == 940000000U && frequency1 == 1300000000U);
     attached = PART_OPEN; keyl("MEDIR"); attached = PART_SHORT; keyl("MEDIR"); attached = PART_LOAD; keyl("MEDIR");
-    expect("saved to slot 3", L.view == LV_CAL_DONE && !L.cal_bad && slot_used[3]);
+    keyl("MEDIR"); keyl("MEDIR"); expect("saved to slot 3", L.view == LV_CAL_DONE && !L.cal_bad && slot_used[3]);
     attached = PART_ANTENNA; l_open_band(25); l_go(LV_CHECK, 0); loop_once(); loop_once();
     expect("1090: calibrated, target 1090", dt_band == 25 && dt_band_cal_slot(25) == 3 && dt_target_freq == 1090000000U);
     screen("adsb_check_1090");
@@ -1089,6 +1089,7 @@ int main(int argc, char **argv) {
     for (int r = 0; r < 2; r++) if (!slot_used[r]) {           // HF and VHF/UHF calibrated
       l_go(LV_MENU, 0); L.sel = LM_CAL; push(); for (int i = 0; i < r; i++) jog(1); push();
       attached = PART_OPEN; keyl("MEDIR"); attached = PART_SHORT; keyl("MEDIR"); attached = PART_LOAD; keyl("MEDIR");
+      keyl("MEDIR"); keyl("MEDIR");   // ISOLN + THRU: completing the 5-step calibration
     }
     expect("HF and VHF/UHF are calibrated", dt_cal_slot_for(3000000, 28000000) >= 0 && dt_cal_slot_for(50000000, 200000000) >= 0);
     l_go(LV_MENU, 0); L.sel = LM_CABLE; push();
@@ -1247,7 +1248,7 @@ int main(int argc, char **argv) {
     dt_custom_lo = dt_custom_hi = 0; attached = PART_ANTENNA;
     // a VHF/UHF calibration, so a range inside it can be measured before it has its own
     l_go(LV_CAL_SETUP, 1); push(); attached = PART_OPEN; keyl("MEDIR"); attached = PART_SHORT; keyl("MEDIR"); attached = PART_LOAD; keyl("MEDIR");
-    expect("a VHF/UHF calibration in slot 1", L.view == LV_CAL_DONE && slot_used[1]);
+    keyl("MEDIR"); keyl("MEDIR"); expect("a VHF/UHF calibration in slot 1", L.view == LV_CAL_DONE && slot_used[1]);
     attached = PART_ANTENNA;
     l_go(LV_BANDS, DT_BAND_CUSTOM); screen("custom_bands_unset");
     expect("the last band is Custom, asking for a range", !strcmp(l_band_label(DT_BAND_CUSTOM), "Personalizado") && !strcmp(l_band_value(DT_BAND_CUSTOM), "ESCRIBE UN RANGO"));
@@ -1274,7 +1275,7 @@ int main(int argc, char **argv) {
     expect("Calibrate has a Custom row with the range", !strcmp(l_cal_label(L_CAL_PRESETS), "Personalizado") && !strcmp(l_cal_value(L_CAL_PRESETS), "70.000-70.500"));
     push(); expect("its calibration sweeps the range", L.view == LV_CAL_STEP && frequency0 == 70000000U && frequency1 == 70500000U);
     attached = PART_OPEN; keyl("MEDIR"); attached = PART_SHORT; keyl("MEDIR"); attached = PART_LOAD; keyl("MEDIR");
-    expect("saved in the last slot, as the custom range", L.view == LV_CAL_DONE && !L.cal_bad && slots[L_CUSTOM_SLOT]._reserved == DT_CAL_CUSTOM &&
+    keyl("MEDIR"); keyl("MEDIR"); expect("saved in the last slot, as the custom range", L.view == LV_CAL_DONE && !L.cal_bad && slots[L_CUSTOM_SLOT]._reserved == DT_CAL_CUSTOM &&
            (slots[L_CUSTOM_SLOT]._cal_status & CALSTAT_APPLY));
     attached = PART_ANTENNA; l_open_band(DT_BAND_CUSTOM);
     expect("Custom now uses its own calibration", dt_band_cal_slot(DT_BAND_CUSTOM) == L_CUSTOM_SLOT);

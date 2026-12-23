@@ -93,8 +93,8 @@ static const l_calrange_t l_cal_ranges[] = {
 #define L_CUSTOM_SLOT (SAVEAREA_MAX - 1)
 static freq_t l_cal_lo(int r) { return r < L_CAL_PRESETS ? l_cal_ranges[r].lo : dt_custom_lo; }
 static freq_t l_cal_hi(int r) { return r < L_CAL_PRESETS ? l_cal_ranges[r].hi : dt_custom_hi; }
-static const uint8_t l_cal_type[3] = {CAL_OPEN, CAL_SHORT, CAL_LOAD};
-static const char *const l_cal_part[3] = {"ABIERTO", "CORTO", "CARGA"};
+static const uint8_t l_cal_type[5] = {CAL_OPEN, CAL_SHORT, CAL_LOAD, CAL_ISOLN, CAL_THRU};
+static const char *const l_cal_part[5] = {"ABIERTO", "CORTO", "CARGA", "SIN NADA", "PUENTE"};
 
 static const struct { const char *name; float vf; } l_coax[] = {
   {"RG-58", 0.66f}, {"RG-8X", 0.78f}, {"RG-213", 0.66f}, {"LMR-240", 0.84f}, {"LMR-400", 0.85f},
@@ -607,7 +607,7 @@ static void l_hf_zoom(void) {
 // Every warning can be ignored, so no unit is ever locked out of a range.
 static uint8_t l_cal_check(uint8_t step) {
   int n = sweep_points, v_load = 0, v_open = 0, v_short = 0, v_openload = 0, v_es = 0;
-  if (step == 0) return 0;
+  if (step == 0 || step >= 3) return 0;   // ISOLN/THRU: sin validación OSL
   for (int i = 0; i < n; i++) {
     const float *o = cal_data[CAL_OPEN][i], *s = cal_data[CAL_SHORT][i], *l = cal_data[CAL_LOAD][i];
     float span2 = (o[0] - s[0]) * (o[0] - s[0]) + (o[1] - s[1]) * (o[1] - s[1]);
@@ -660,7 +660,7 @@ static void l_cal_begin(uint8_t r) {
 
 static void l_cal_advance(void) {
   L.cal_warn = 0;
-  if (L.cal_step < 2) { L.cal_step++; L.dirty = true; return; }
+  if (L.cal_step < 4) { L.cal_step++; L.dirty = true; return; }   // 5 pasos: OSL + ISOLN + THRU
   cal_done();
   dt_cal_repair();
   uint8_t slot = L.cal_range < L_CAL_PRESETS ? l_cal_ranges[L.cal_range].slot : L_CUSTOM_SLOT;
@@ -1320,18 +1320,24 @@ static void l_coax_screen(void) {
 
 static void l_cal_step_screen(void) {
   char b[40];
+  static const char *const instr[5] = {
+    "En PORT 1 (CH0), apretado a mano,\ny luego MEDIR.",
+    "En PORT 1 (CH0), apretado a mano,\ny luego MEDIR.",
+    "En PORT 1 (CH0), apretado a mano,\ny luego MEDIR.",
+    "Deja CH0 y CH1 sin conectar,\ny luego MEDIR.",
+    "Conecta CH0 y CH1 con una pasante,\ny luego MEDIR."
+  };
   l_title("CALIBRAR", l_cal_label(L.cal_range));
   l_fill(0, L_BAR_H, L_W, L_KEYS_Y - L_BAR_H, C_BG);
-  plot_printf(b, sizeof b, "Paso %d de 3", L.cal_step + 1);
-  l_text(8, 26, 0, 1, C_MUTED, C_BG, b);
-  l_text(8, 46, 0, 1, C_TEXT, C_BG, "Conecta:");
-  l_text(8, 66, 0, 4, C_ACCENT, C_BG, l_cal_part[L.cal_step]);
-  l_lines(8, 112, 1, C_MUTED, 12, "En PORT 1 (CH0), apretado a mano,\ny luego MEDIR.");
-  for (int i = 0; i < 3; i++) {
-    int y = 148 + i * 26;
+  plot_printf(b, sizeof b, "Paso %d de 5", L.cal_step + 1);
+  l_text(8, 24, 0, 1, C_MUTED, C_BG, b);
+  l_text(8, 42, 0, 4, C_ACCENT, C_BG, l_cal_part[L.cal_step]);
+  l_lines(8, 84, 1, C_MUTED, 12, instr[L.cal_step]);
+  for (int i = 0; i < 5; i++) {
+    int y = 124 + i * 20;
     pixel_t c = i < L.cal_step ? C_GOOD : i == L.cal_step ? C_ACCENT : C_MUTED;
-    l_text(16, y, 0, 2, c, C_BG, l_cal_part[i]);
-    l_text(L_W - 16, y + 4, 2, 1, c, C_BG, i < L.cal_step ? "hecho" : i == L.cal_step ? "ahora" : "");
+    l_text(16, y, 0, 1, c, C_BG, l_cal_part[i]);
+    l_text(L_W - 16, y, 2, 1, c, C_BG, i < L.cal_step ? "hecho" : i == L.cal_step ? "ahora" : "");
   }
   if (L.cal_warn) {
     static const char *const looks[5] = {"", "un ABIERTO", "un CORTO", "una CARGA", "una CARGA"};
