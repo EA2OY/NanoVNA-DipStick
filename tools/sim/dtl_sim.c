@@ -1305,6 +1305,14 @@ int main(int argc, char **argv) {
     }
     l_go(LV_S21, 0); L.dirty = true; screen("s21_preview");
   }
+  { // preview de temas: menú en cada paleta
+    static const char *const tn[3] = {"noche", "clasico", "dia"};
+    for (int t = 0; t < 3; t++) {
+      L_CFG_FLAGS = (L_CFG_FLAGS & ~0x18) | ((uint8_t)t << 3);
+      l_theme_apply(); l_go(LV_MENU, 0); L.dirty = true;
+      char nm[24]; snprintf(nm, sizeof nm, "theme_%s", tn[t]); screen(nm);
+    }
+  }
   { char m[128]; snprintf(m, sizeof m, "every character drawn is in its font (missing: \"%s\")", l_missing_ch);
     expect(m, l_missing == 0); }
   fails += golden_finish(argc, argv);

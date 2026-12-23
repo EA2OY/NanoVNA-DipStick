@@ -36,15 +36,25 @@ void lcd_set_rotation(uint8_t r);
 #define L_ROWS     ((L_KEYS_Y - L_BAR_H) / L_ROW_H)
 
 // Colours (RGB565)
-#define C_BG     RGB565(8, 12, 22)               // azul noche
-#define C_TEXT   RGB565(240, 244, 250)
-#define C_MUTED  RGB565(150, 162, 186)
-#define C_LINE   RGB565(52, 66, 96)
-#define C_ACCENT RGB565(255, 176, 0)             // ámbar de instrumento
-#define C_GOOD   RGB565(60, 216, 120)
-#define C_WARN   RGB565(255, 150, 40)
-#define C_BAD    RGB565(255, 84, 84)
-#define C_KEY    RGB565(22, 30, 48)
+// Colores en vivo (temas). El tema se elige en Ajustes > Tema y persiste en L_CFG_FLAGS bits 3-4.
+typedef struct { pixel_t bg, text, muted, line, accent, good, warn, bad, key; } l_theme_t;
+static const l_theme_t l_themes[3] = {
+  { RGB565(8,12,22),     RGB565(240,244,250), RGB565(150,162,186), RGB565(52,66,96),    RGB565(255,176,0), RGB565(60,216,120), RGB565(255,150,40), RGB565(255,84,84), RGB565(22,30,48)   },  // 0 Noche (ámbar)
+  { RGB565(0,0,0),       RGB565(255,255,255), RGB565(160,160,160), RGB565(80,80,80),    RGB565(0,224,96),  RGB565(0,224,96),  RGB565(255,160,0), RGB565(255,64,64), RGB565(24,24,24)   },  // 1 Clásico (verde)
+  { RGB565(238,240,244), RGB565(20,24,30),    RGB565(96,104,116),  RGB565(176,182,192), RGB565(176,112,0), RGB565(0,128,64),  RGB565(196,112,0), RGB565(188,24,24), RGB565(214,218,224) },  // 2 Día
+};
+static l_theme_t l_theme;
+static uint8_t l_theme_idx(void) { return (L_CFG_FLAGS >> 3) & 3; }
+static void l_theme_apply(void) { l_theme = l_themes[l_theme_idx()]; }
+#define C_BG     (l_theme.bg)
+#define C_TEXT   (l_theme.text)
+#define C_MUTED  (l_theme.muted)
+#define C_LINE   (l_theme.line)
+#define C_ACCENT (l_theme.accent)
+#define C_GOOD   (l_theme.good)
+#define C_WARN   (l_theme.warn)
+#define C_BAD    (l_theme.bad)
+#define C_KEY    (l_theme.key)
 
 enum { LV_MENU, LV_CHECK, LV_BANDS, LV_TUNE, LV_CHART, LV_CABLE, LV_COAX, LV_CAL_SETUP, LV_CAL_STEP, LV_CAL_DONE, LV_ABOUT, LV_HF, LV_SMITH, LV_KEYPAD, LV_SETTINGS, LV_S21 };
 // PC link: USB or the board's serial pins, the stock CONNECTION setting. A unit
@@ -60,11 +70,11 @@ enum { LV_MENU, LV_CHECK, LV_BANDS, LV_TUNE, LV_CHART, LV_CABLE, LV_COAX, LV_CAL
 #endif
 // One table for both lists: the main menu is the entries up to Settings, and
 // the Settings list is the ones after it (LM_GEN on), as on the H4 (issue #97)
-enum { LM_CHECK, LM_TUNE, LM_CHART, LM_SMITH_E LM_HF, LM_CABLE, LM_COAX, LM_CAL, LM_S21, LM_SET, LM_GEN, LM_ROT, LM_JOG, LM_PWR, LM_ITU, LM_LINK, LM_TOUCH, LM_DFU, LM_ABOUT, LM_COUNT };
+enum { LM_CHECK, LM_TUNE, LM_CHART, LM_SMITH_E LM_HF, LM_CABLE, LM_COAX, LM_CAL, LM_S21, LM_SET, LM_GEN, LM_ROT, LM_THEME, LM_JOG, LM_PWR, LM_ITU, LM_LINK, LM_TOUCH, LM_DFU, LM_ABOUT, LM_COUNT };
 #define LM_MAIN_N  LM_GEN                  // entries on the main menu
 #define LM_SET_N   (LM_COUNT - LM_GEN)     // entries under Settings
 static const char *const l_menu[LM_COUNT] = {
-  "Medidor de antenas", "Modo ajuste", "Gráfica ROE", LM_SMITH_S "Resumen HF", "Medidor de cables", "Test de coax", "Calibrar", "Filtros S21", "Ajustes", "Generador", "Pantalla", "Jog", "Al encender", "Región UI", "Enlace PC", "Cal. táctil", "Firmware", "Acerca de"
+  "Medidor de antenas", "Modo ajuste", "Gráfica ROE", LM_SMITH_S "Resumen HF", "Medidor de cables", "Test de coax", "Calibrar", "Filtros S21", "Ajustes", "Generador", "Pantalla", "Tema", "Jog", "Al encender", "Región UI", "Enlace PC", "Cal. táctil", "Firmware", "Acerca de"
 };
 
 // ITU region, coded as on the H4: 0 or 1 = Region 2, 2 = Region 1, 3 = Region 3
@@ -793,6 +803,7 @@ static const char *l_menu_value(int i) {
   if (i == LM_PWR) return (L_CFG_BAND & L_BAND_PWR_MENU) ? "menú" : "última banda";
   if (i == LM_ITU) return dt_itu_name(dt_itu);
   if (i == LM_LINK) return VNA_MODE(VNA_MODE_CONNECTION) ? "puerto serie" : "USB";
+  if (i == LM_THEME) { static const char *const tn[3] = {"Noche", "Clásico", "Día"}; return tn[l_theme_idx()]; }
   if (i == LM_DFU) return L.dfu_armed ? "pulsa otra vez" : "modo DFU";
   return NULL;
 }
@@ -912,7 +923,7 @@ static void l_check_screen(void) {
   // SWR across the band, 1:1 to 3:1, with the target marked
   int gx = 20, gy = 188, gw = L_W - 28, gh = 80;
   const int16_t grid[2] = {(int16_t)(gy + gh - 1), (int16_t)(gy + gh / 2)};   // 1:1, 2:1
-  const pixel_t gcol[2] = {C_LINE, C_LINE};
+  pixel_t gcol[2] = {C_LINE, C_LINE};
   if (!l_live) {
     l_text(8, gy, 0, 1, C_MUTED, C_BG, "3");
     l_text(8, gy + gh / 2 - 5, 0, 1, C_MUTED, C_BG, "2");
@@ -1496,6 +1507,7 @@ static void l_select(void) {
         case LM_SET:   l_go(LV_SETTINGS, 0); break;
         case LM_GEN:   config._band_mode = (config._band_mode + 1) % 3; si5351_set_band_mode(config._band_mode); config_save(); L.dirty = true; break;
         case LM_ROT:   L_CFG_FLAGS ^= L_FLAG_ROT_ALT; config_save(); l_rotate(); L.dirty = true; break;
+        case LM_THEME: L_CFG_FLAGS = (L_CFG_FLAGS & ~0x18) | ((uint8_t)((l_theme_idx() + 1) % 3) << 3); config_save(); l_theme_apply(); L.dirty = true; break;
         case LM_JOG:   L_CFG_FLAGS ^= L_FLAG_JOG_REV; config_save(); L.dirty = true; break;
         case LM_PWR:   L_CFG_BAND ^= L_BAND_PWR_MENU; config_save(); L.dirty = true; break;
         case LM_ITU: {
@@ -1828,6 +1840,7 @@ static void l_splash(void) {
 }
 
 void dt_ui_start(void) {
+  l_theme_apply();
   l_rotate();
   l_splash();
   dt_itu_apply(l_itu_load());
