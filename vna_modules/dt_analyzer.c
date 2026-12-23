@@ -413,6 +413,19 @@ float dt_s21_logmag_pt(int i) {
   const float *v = measured[1][i];
   return vna_log10f_x_10(v[0]*v[0] + v[1]*v[1]);   // 10*log10(|S21|^2) = 20*log10|S21|
 }
+// Lectores S11 (CH0) para la vista Profi-lite: LOGMAG y fase en grados
+float dt_s11_logmag_pt(int i) {
+  if (i < 0) i = 0;
+  if (i >= sweep_points) i = sweep_points - 1;
+  const float *v = measured[0][i];
+  return vna_log10f_x_10(v[0]*v[0] + v[1]*v[1]);
+}
+float dt_s11_phase_pt(int i) {
+  if (i < 0) i = 0;
+  if (i >= sweep_points) i = sweep_points - 1;
+  const float *v = measured[0][i];
+  return vna_atan2f_deg(v[1], v[0]);
+}
 
 float dt_swr_at_freq(freq_t f) {
   if (frequency1 <= frequency0 || sweep_points < 2) return dt_swr_point(0);

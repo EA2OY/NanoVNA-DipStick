@@ -140,6 +140,7 @@ static float linear(const float *v) { return sqrtf(v[0] * v[0] + v[1] * v[1]); }
 #define vna_atan2f atan2f
 static inline void vna_sincosf(float a, float *sn, float *cs) { a *= 2 * VNA_PI; *sn = sinf(a); *cs = cosf(a); }
 #define vna_log10f_x_10(x) (10.0f * log10f(x))
+#define vna_atan2f_deg(y, x) (atan2f((y), (x)) * 57.29577951f)   // fase en grados
 typedef struct { uint8_t flags; float delay; float loss_lo, loss_hi; freq_t f_lo, f_hi; } dt_cable_t;   // as in nanovna.h
 #define DT_CABLE_VALID   0x01
 #define DT_CABLE_SHORT   0x02
@@ -538,6 +539,16 @@ int main(int argc, char **argv) {
     expect("Multibanda abre la tabla (cal HF activa)", L.view == LV_MBAND);
     L.dirty = true; screen("mband");
   }
+  printf("1b3. Profi-lite: traza S11 LOGMAG y fase\n");
+  {
+    attached = PART_ANTENNA;
+    l_open_band(5); loop_once(); loop_once();
+    l_go(LV_MENU, 0); L.sel = LM_PROFI; push();
+    expect("Profi abre la traza S11", L.view == LV_PROFI);
+    L.have = true; L.dirty = true; screen("profi_logmag");
+    keyl("FASE"); L.dirty = true; screen("profi_phase");
+    expect("FASE conmuta el formato", (L.profi_fmt & 1) == 1);
+  }
   printf("1a2. The same part twice, then IGNORE: no calibration may be saved from it\n");
   { bool keep = slot_used[0]; properties_t ks = slots[0];
     slot_used[0] = false;
@@ -851,7 +862,7 @@ int main(int argc, char **argv) {
   }
   // issue #97: the settings live under Settings, as on the H4
   for (int g = 0; g < 4 && L.view != LV_MENU; g++) long_push();
-  expect("main menu: the screens, Calibrate, then Settings", l_list_len() == LM_MAIN_N && !strcmp(l_menu_label(LM_MAIN_N - 1), "Ajustes") && LM_MAIN_N <= L_ROWS + 3);   // +Filtros S21 +Multibanda: el menú principal crece a 11
+  expect("main menu: the screens, Calibrate, then Settings", l_list_len() == LM_MAIN_N && !strcmp(l_menu_label(LM_MAIN_N - 1), "Ajustes") && LM_MAIN_N <= L_ROWS + 4);   // +Filtros S21 +Multibanda +Profi: el menú principal crece a 12
   L.sel = LM_SET; push(); expect("Settings opens its own list", L.view == LV_SETTINGS && L.sel == 0 && l_list_len() == LM_SET_N);
   expect("Settings lists Generator to About", !strcmp(l_set_label(0), "Generador") && !strcmp(l_set_label(LM_SET_N - 1), "Acerca de"));
   long_push(); expect("long push in Settings: the main menu, on Settings", L.view == LV_MENU && L.sel == LM_SET);
