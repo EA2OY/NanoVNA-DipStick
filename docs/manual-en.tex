@@ -1,0 +1,348 @@
+\documentclass[letterpaper,11pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[english]{babel}
+\usepackage[margin=2.1cm]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{fancyhdr}
+\usepackage{hyperref}
+\usepackage{titlesec}
+\graphicspath{{../assets/}}
+\definecolor{marca}{RGB}{30,90,160}
+\titleformat{\section}{\Large\bfseries\color{marca}}{\thesection}{0.6em}{}
+\pagestyle{fancy}\fancyhead[L]{DipStick Lite ES}\fancyhead[R]{User manual}
+\hypersetup{colorlinks=true,linkcolor=marca,urlcolor=marca}
+
+\title{\bfseries DipStick Lite ES\\[0.3cm]
+\large NanoVNA-H antenna analyser (2.8-inch screen)\\
+User manual in English}
+\author{Spanish firmware for ham radio operators\\[0.2cm]
+\small Branch \texttt{es-0.18} $\cdot$ DipStick 0.18 base + LTO $\cdot$ for EA2OY}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+\thispagestyle{empty}
+
+\begin{center}
+\fcolorbox{marca}{white}{\parbox{0.9\linewidth}{\centering\small
+\textbf{Important.} This firmware is an unofficial adaptation. Measurement accuracy
+depends on a good calibration and a calibration kit in good condition. Never transmit
+through the NanoVNA and never apply external voltage to ports CH0/CH1.}}
+\end{center}
+
+Note: the device interface is in \emph{Spanish}; menu names below are given in Spanish
+with the English meaning in parentheses.
+
+\tableofcontents
+\newpage
+
+\section{Introduction}
+
+\textbf{DipStick Lite ES} is a Spanish-language firmware for the \textbf{NanoVNA-H}
+antenna analyser with a 2.8-inch touchscreen. It turns the handheld into a
+\textbf{2-port vector analyser} for ham radio: measure antennas, tune their matches,
+characterise coaxial cable and test filters.
+
+\subsection{What it measures}
+\begin{itemize}[leftmargin=1.2em]
+  \item \textbf{S11 (reflection)} on CH0: SWR, return loss (dB), impedance
+        $Z = R + jX$, Smith chart and an SWR-versus-frequency graph.
+  \item \textbf{S21 (transmission)} between CH0 and CH1: insertion loss of a
+        band-pass filter, $-3$~dB bandwidth and the full response.
+  \item \textbf{Coax (CH0)}: characteristic impedance $Z_0$, velocity factor (VF)
+        and length of a cable.
+  \item \textbf{LC}: approximate inductance or capacitance of a component on CH0.
+\end{itemize}
+
+\subsection{Who it is for}
+Written for the ham operator: clear terms (SWR, dummy load, band-pass, coax, VF),
+real workflows (measure a dipole, tune its match, characterise a coax, test a SAW or
+cavity filter) and a touchscreen interface driven by finger or side button.
+
+\section{Specifications}
+
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{Display} & NanoVNA-H, 2.8-inch colour touchscreen (320$\times$240) \\
+\textbf{Ports} & 2 SMA connectors: CH0 (reflection, S11) and CH1 (transmission, S21) \\
+\textbf{Firmware bands} & HF 1.5--31 MHz \quad VHF/UHF 45--475 MHz \\
+\textbf{Calibration} & 1-port (OSL) and 2-port (OSL + ISOLN + THRU) \\
+\textbf{Storage} & calibration and settings slots in flash memory \\
+\textbf{Power} & rechargeable battery over USB; USB-C connector \\
+\textbf{Language / themes} & Spanish; Night (amber), Classic (green), Day themes \\
+\bottomrule
+\end{tabular}
+
+\begin{center}
+\textit{Frequency ranges and maximum input: see the NanoVNA-H hardware datasheet.
+This firmware focuses on HF and VHF/UHF, the usual ham range.}
+\end{center}
+
+\section{Getting started}
+
+\subsection{Connectors and buttons}
+\begin{itemize}[leftmargin=1.2em]
+  \item \textbf{CH0 (PORT 1):} top SMA connector. The antenna, dummy load, LC
+        component or cable under test goes here (reflection, S11).
+  \item \textbf{CH1 (PORT 2):} second SMA connector. Used as the through path for
+        S21 (filters): the signal enters CH0 and leaves CH1.
+  \item \textbf{Touchscreen:} tap menus, frequency settings and markers on the graph.
+  \item \textbf{Side button (jog/ENTER):} scrolls menus and adjusts the marker
+        frequency; ENTER confirms.
+\end{itemize}
+
+\subsection{Power and battery}
+Turn it on with the power key. The battery charges over USB-C and the level is shown.
+If readings do not add up, the first thing is a \textbf{charged battery} (a low
+battery degrades accuracy).
+
+\section{The interface}
+
+\subsection{Main menu}
+On power-on you see the splash «DipStick Lite para EA2OY» and then the menu
+(Spanish label -- English meaning):
+
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{Medidor de antenas} & Antenna meter -- S11: SWR, RL, impedance, Smith, graph. \\
+\textbf{Gráfica ROE} & SWR graph vs frequency. \\
+\textbf{Medidor de cables} & Cable meter -- coax: $Z_0$, VF and length. \\
+\textbf{Calibrar} & Calibrate -- 1 and 2 port. \\
+\textbf{Filtros S21} & S21 filters -- band-pass transmission response. \\
+\textbf{Multibanda} & Multiband -- best SWR per band over the calibrated range. \\
+\textbf{Profi S11} & Profi S11 -- S11 in return loss (LOGMAG) and phase. \\
+\textbf{Medidor LC} & LC meter -- approximate L or C from reactance. \\
+\textbf{Ajustes} & Settings -- units, bands, themes, storage. \\
+\textbf{Tema} & Theme -- interface colour (Night / Classic / Day). \\
+\textbf{Firmware} & Firmware -- info and update (DFU mode). \\
+\bottomrule
+\end{tabular}
+
+\subsection{Colour themes}
+In \textbf{Ajustes $\to$ Tema} (Settings $\to$ Theme) or the \textbf{Tema} menu you
+pick \textbf{Noche} (Night, amber on black, ideal for field night work),
+\textbf{Clásico} (Classic, green, the traditional NanoVNA look) or \textbf{Día}
+(Day, light, for outdoors in sun). The choice is saved.
+
+\section{Calibration}
+\label{sec:cal}
+
+Calibration removes the effect of adapters and test cables so the reading reflects
+only the device under test. \textbf{Without calibration the numbers are worthless.}
+
+\subsection{Calibration kit}
+\begin{itemize}[leftmargin=1.2em]
+  \item \textbf{OPEN (ABIERTO):} open connector (its stray capacitance is measured).
+  \item \textbf{SHORT (CORTO):} short connector.
+  \item \textbf{LOAD (CARGA):} exact 50-ohm dummy load.
+  \item \textbf{THRU (PUENTE):} female-female piece joining CH0 and CH1 (for S21).
+  \item \textbf{ISOLN (SIN NADA):} 50-ohm loads on both ports, separated (measures
+        port-to-port leakage in S21).
+\end{itemize}
+
+\begin{center}
+\includegraphics[width=0.42\linewidth]{calibracion-2puertos.png}
+\\ \small\textit{2-port calibration: step 1 of 5 (OPEN).}
+\end{center}
+
+\subsection{1-port calibration (S11)}
+To measure antennas (S11) OSL on CH0 is enough: \textbf{Calibrar}, choose the band,
+then connect OPEN, SHORT and LOAD (dummy load) in turn on CH0. Confirm and save to a
+slot.
+
+\subsection{2-port calibration (S21, filters)}
+\label{sec:cal2p}
+For transmission measurements (S21) you need the full \textbf{5-step} calibration,
+which enables the transmission correction:
+\begin{enumerate}[leftmargin=1.4em]
+  \item \textbf{OPEN} on CH0.
+  \item \textbf{SHORT} on CH0.
+  \item \textbf{LOAD} (dummy load) on CH0.
+  \item \textbf{ISOLN}: 50-ohm load on CH0 and CH1 at the same time.
+  \item \textbf{THRU}: join CH0 to CH1 with a thru.
+\end{enumerate}
+When done, the firmware computes the error terms and S21 is corrected.
+\textbf{Recalibrate every time you change the frequency span or the port setup.}
+
+\section{Antenna measurement (S11)}
+
+In \textbf{Medidor de antenas} (Antenna meter) you pick the band (HF or VHF/UHF) and
+span. The screen shows:
+\begin{itemize}[leftmargin=1.2em]
+  \item Current \textbf{SWR} at the marker frequency (ideal $\le 1.5$; $\le 2$ is
+        acceptable for most HF use).
+  \item \textbf{Return loss} (dB): more dB = better match.
+  \item \textbf{Impedance} $R + jX$ in ohm and the \textbf{Smith chart}.
+  \item \textbf{SWR graph} vs frequency with the measured trace.
+\end{itemize}
+
+\textbf{Typical flow:} calibrate OSL on the band, connect the antenna to CH0, watch
+the SWR at the frequency of interest and use the side button to move the marker to
+the minimum. \textbf{Z EN OBJETIVO} (Z at target) shows when the impedance points to
+50 ohm resistive.
+
+\subsection{Measurement tips}
+\begin{itemize}[leftmargin=1.2em]
+  \item Use a 50-ohm \textbf{dummy load} to check the calibration is good.
+  \item Keep test cables short and away from your body while calibrating.
+  \item Measure SWR away from \textbf{metal masses} and with the antenna in its use
+        condition (height, environment).
+\end{itemize}
+
+\section{Filter measurement (S21)}
+\label{sec:s21}
+
+For band-pass filters (SAW, cavity, IPF, etc.) you measure \textbf{transmission}: the
+filter goes \textbf{between CH0 and CH1}.
+
+\begin{enumerate}[leftmargin=1.4em]
+  \item Do the \textbf{2-port calibration} (\S\ref{sec:cal2p}).
+  \item Enter \textbf{Filtros S21} (S21 filters): you see the S21 response in LOGMAG
+        (dB).
+  \item Connect the filter input to CH0 and the output to CH1.
+  \item Read the \textbf{insertion loss} in the passband and the \textbf{$-3$ dB
+        bandwidth} with the markers.
+\end{enumerate}
+
+\begin{center}
+\includegraphics[width=0.42\linewidth]{s21-filtros.png}
+\\ \small\textit{S21 filters: a band-pass trace with the dual marker.}
+\end{center}
+
+\textbf{Dual marker:} one tap on the graph places marker 2 (the side button moves
+marker 1). The $\Delta$ readout gives the spacing in frequency and dB: put one marker
+on each $-3$ dB point and $\Delta f$ is the bandwidth.
+
+\section{Multiband}
+\label{sec:mband}
+
+\textbf{Multibanda} sweeps a wide calibrated span and shows a \textbf{table of the
+best SWR per band} (160 m, 80 m, 40 m, \dots). Useful to see at a glance on which
+bands a multiband antenna is matched.
+
+\begin{itemize}[leftmargin=1.2em]
+  \item For a useful table, first calibrate a \textbf{wide span} (e.g.\ HF ALL) then
+        enter Multibanda.
+  \item Each band shows its minimum SWR and a colour (green = good, red = high SWR).
+\end{itemize}
+
+\begin{center}
+\includegraphics[width=0.42\linewidth]{multibanda.png}
+\\ \small\textit{Multiband: best SWR per band.}
+\end{center}
+
+\section{Profi-lite (S11 in LOGMAG and phase)}
+\label{sec:profi}
+
+\textbf{Profi S11} shows the reflection in two switchable formats: \textbf{LOGMAG}
+(return loss in dB, like a spectrum analyser) and \textbf{PHASE}. Useful to see the
+response of antennas and filters in reflection with more detail than SWR alone.
+
+\begin{center}
+\includegraphics[width=0.6\linewidth]{profi-s11.png}
+\\ \small\textit{Profi-lite: S11 in LOGMAG (left) and phase (right).}
+\end{center}
+
+\section{LC meter}
+\label{sec:lc}
+
+\textbf{Medidor LC} estimates \textbf{L} or \textbf{C} from the reactance measured at
+the marker (component on CH0):
+\begin{itemize}[leftmargin=1.2em]
+  \item Inductive reactance ($X>0$) $\Rightarrow$ \textbf{L} in $\mu$H.
+  \item Capacitive reactance ($X<0$) $\Rightarrow$ \textbf{C} in pF.
+\end{itemize}
+
+\textbf{Limits (v1):} it is an approximate measurement; calibrate OSL first and use
+frequencies where the reactance is clear. For precise component values a dedicated
+LC meter is preferable.
+
+\begin{center}
+\includegraphics[width=0.42\linewidth]{medidor-lc.png}
+\\ \small\textit{LC meter: reactance and estimated L/C at the marker.}
+\end{center}
+
+\section{Cable meter (coax)}
+\label{sec:cable}
+
+In \textbf{Medidor de cables} (Cable meter) you characterise a coax connected to CH0
+(far end open or with the corresponding load):
+\begin{itemize}[leftmargin=1.2em]
+  \item \textbf{$Z_0$:} the cable's characteristic impedance (estimated from open and
+        short; most are 50 or 75 ohm).
+  \item \textbf{VF (velocity factor):} propagation speed in the dielectric.
+  \item \textbf{Length:} if you enter the real length, the firmware combines it with
+        the VF; «the length uses the coax VF».
+\end{itemize}
+It tells you what coax you have, its VF and its electrical length, and helps spot
+loss («Dummy load, coaxial con pérdidas» warns of a badly terminated coax).
+
+\section{Markers}
+\begin{itemize}[leftmargin=1.2em]
+  \item \textbf{Marker 1:} moved with the side button (jog).
+  \item \textbf{Marker 2:} placed with \textbf{one tap} on the graph.
+  \item \textbf{$\Delta$ readout:} spacing in frequency and dB between markers (for
+        bandwidths, peaks, etc.).
+\end{itemize}
+
+\section{Settings and storage}
+\begin{itemize}[leftmargin=1.2em]
+  \item \textbf{Calibration slots:} store several calibrations (per band or per kit)
+        and switch without redoing them.
+  \item \textbf{Units and bands:} SWR/impedance units and frequency span.
+  \item \textbf{Theme:} interface colour.
+  \item \textbf{Storage:} save/recall settings and calibrations in flash.
+\end{itemize}
+
+\section{Updating the firmware (DFU)}
+\label{sec:dfu}
+The device enters \textbf{DFU mode} (STM32 bootloader) from the \textbf{Firmware}
+menu (press twice) or by hardware (BOOT0 + reset). On a PC you flash with
+\texttt{dfu-util}:
+\begin{itemize}[leftmargin=1.2em]
+  \item Backup: \texttt{dfu-util -d 0483:df11 -a 0
+        -s 0x08000000:131072 -U backup.bin}
+  \item Flash: \texttt{dfu-util -d 0483:df11 -a 0
+        -s 0x08000000:leave -D firmware.bin}
+\end{itemize}
+On Windows the DFU device needs the \textbf{WinUSB} driver (via Zadig).
+\textbf{Do not touch the Option Bytes.}
+
+\section{Troubleshooting}
+\begin{tabular}{@{}p{0.34\linewidth}p{0.6\linewidth}@{}}
+\toprule
+\textbf{Symptom} & \textbf{What to do} \\
+\midrule
+High SWR everywhere & Recalibrate OSL; check the dummy load and the thrus. \\
+Unstable readings & Charged battery; clean and tight SMA connectors. \\
+S21 with no trace & Missing 2-port calibration (\S\ref{sec:cal2p}); filter between CH0 and CH1. \\
+«VF improbable» & Check the coax length you entered. \\
+SWR will not go down & The antenna is far from resonance or the environment loads it. \\
+\bottomrule
+\end{tabular}
+
+\section{Care}
+\begin{itemize}[leftmargin=1.2em]
+  \item Never connect \textbf{transmit} or voltage to CH0/CH1.
+  \item Do not exceed the hardware's maximum input power.
+  \item Store it dry and away from shocks; the SMA connectors are fragile.
+\end{itemize}
+
+\appendix
+\section{Quick glossary}
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{SWR / ROE} & Standing wave ratio (match). 1:1 = perfect. \\
+\textbf{RL} & Return loss (dB); more dB = better match. \\
+\textbf{S11 / S21} & Reflection (CH0) / transmission (CH0$\to$CH1). \\
+\textbf{Dummy load} & 50-ohm load that does not radiate (for load calibration). \\
+\textbf{THRU / ISOLN} & CH0-CH1 join / both loads (2-port cal). \\
+\textbf{VF} & Coax velocity factor. \\
+\textbf{LOGMAG} & Magnitude in dB (20 log\textsubscript{10}|S|). \\
+\bottomrule
+\end{tabular}
+
+\end{document}

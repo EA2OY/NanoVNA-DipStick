@@ -1,5 +1,7 @@
 > **Fork mantenido por EA2OY**: este repositorio es un [fork](https://github.com/HamRadioDude/NanoVNA-DipStick) del proyecto DipStick con la **interfaz en español** (DipStick Lite ES 0.18, rama `es-0.18`, con Novedades abajo). Los enlaces de releases e issues apuntan al proyecto original. El README original en inglés se conserva al final de esta página.
 
+**Manual de usuario / User manual:** [Español](docs/manual-es.pdf) · [English](docs/manual-en.pdf)
+
 ## Novedades — DipStick Lite ES 0.18
 
 Rama `es-0.18` (base 0.18 + LTO + interfaz en español) para el NanoVNA-H (2.8"). Medidas nuevas:

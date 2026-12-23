@@ -1,0 +1,347 @@
+\documentclass[letterpaper,11pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[spanish]{babel}
+\usepackage[margin=2.1cm]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{fancyhdr}
+\usepackage{hyperref}
+\usepackage{titlesec}
+\graphicspath{{../assets/}}
+\definecolor{marca}{RGB}{30,90,160}
+\titleformat{\section}{\Large\bfseries\color{marca}}{\thesection}{0.6em}{}
+\pagestyle{fancy}\fancyhead[L]{DipStick Lite ES}\fancyhead[R]{Manual de usuario}
+\hypersetup{colorlinks=true,linkcolor=marca,urlcolor=marca}
+
+\title{\bfseries DipStick Lite ES\\[0.3cm]
+\large Analizador de antenas NanoVNA-H (pantalla 2.8")\\
+Manual de usuario en español}
+\author{Firmware en español para radioaficionados\\[0.2cm]
+\small Rama \texttt{es-0.18} $\cdot$ base DipStick 0.18 + LTO $\cdot$ para EA2OY}
+\date{Diciembre de 2026}
+
+\begin{document}
+\maketitle
+\thispagestyle{empty}
+
+\begin{center}
+\fcolorbox{marca}{white}{\parbox{0.9\linewidth}{\centering\small
+\textbf{Importante.} Este firmware es una adaptación no oficial. La exactitud de las
+medidas depende de una buena calibración y de un kit de calibración en buen estado.
+Nunca transmitas por el NanoVNA ni conectes tensión externa a los puertos CH0/CH1.}}
+\end{center}
+
+\tableofcontents
+\newpage
+
+\section{Introducción}
+
+El \textbf{DipStick Lite ES} es un firmware en español para el analizador de antenas
+\textbf{NanoVNA-H} con pantalla táctil de 2.8". Convierte el aparato en un
+\textbf{analizador de vector de 2 puertos} de mano, pensado para radioaficionados:
+medir antenas, ajustar su adaptadora, caracterizar coaxiales y probar filtros.
+
+\subsection{Qué mide}
+\begin{itemize}[leftmargin=1.2em]
+  \item \textbf{S11 (reflexión)} en CH0: ROE (SWR), pérdidas de retorno (dB),
+        impedancia $Z = R + jX$, carta de Smith y gráfica de ROE frente a la frecuencia.
+  \item \textbf{S21 (transmisión)} entre CH0 y CH1: pérdidas de inserción de un filtro
+        pasabanda, anchura de banda a $-3$~dB, y respuesta completa.
+  \item \textbf{Coaxial (CH0)}: impedancia de onda $Z_0$, factor de velocidad (VF)
+        y longitud de un cable.
+  \item \textbf{LC}: inductancia o capacitancia aproximada de una componente en CH0.
+\end{itemize}
+
+\subsection{Para quién es}
+Escrito para el radioaficionado: términos en claro (ROE, dummy load, pasabanda,
+coaxial, VF), flujos de trabajo reales (mide una dipolo, ajusta su adaptadora,
+caracteriza un coaxial, prueba un filtro SAW o de cavidad) y una interfaz táctil
+que se maneja con el dedo o con el pulsador lateral.
+
+\section{Especificaciones}
+
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{Pantalla} & NanoVNA-H, táctil a color 2.8" (320$\times$240) \\
+\textbf{Puertos} & 2 conectores SMA: CH0 (reflexión, S11) y CH1 (transmisión, S21) \\
+\textbf{Bandas del firmware} & HF 1.5--31 MHz \quad VHF/UHF 45--475 MHz \\
+\textbf{Calibración} & 1 puerto (OSL) y 2 puertos (OSL + ISOLN + THRU) \\
+\textbf{Almacenamiento} & ranuras de calibración y de ajustes en memoria flash \\
+\textbf{Alimentación} & batería recargable USB; conector USB-C \\
+\textbf{Idioma / temas} & español; temas Noche (ámbar), Clásico (verde), Día \\
+\bottomrule
+\end{tabular}
+
+\begin{center}
+\textit{Rangos de frecuencia y máxima entrada: consulta la ficha del hardware NanoVNA-H.
+Este firmware se centra en HF y VHF/UHF, el interés típico del radioaficionado.}
+\end{center}
+
+\section{Primeros pasos}
+
+\subsection{Conectores y botones}
+\begin{itemize}[leftmargin=1.2em]
+  \item \textbf{CH0 (PORT 1):} conector SMA superior. Aquí va la antena, el dummy
+        load, la componente LC o el cable a caracterizar (reflexión, S11).
+  \item \textbf{CH1 (PORT 2):} segundo conector SMA. Se usa como paso para el S21
+        (filtros): la señal entra por CH0 y sale por CH1.
+  \item \textbf{Pantalla táctil:} toca los menús, los ajuste de frecuencia y los
+        marcadores sobre la gráfica.
+  \item \textbf{Pulsador lateral (jog/ENTER):} recorre menús y ajusta la frecuencia
+        del marcador; ENTER confirma.
+\end{itemize}
+
+\subsection{Encendido y batería}
+Enciende con la tecla de alimentación. La batería se carga por USB-C; el aparato
+muestra el nivel de batería. Si las medidas no cuadran, lo primero es una
+\textbf{batería cargada} (una batería baja degrada la exactitud).
+
+\section{La interfaz}
+
+\subsection{Menú principal}
+Al encender verás el splash «DipStick Lite para EA2OY» y luego el menú:
+
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{Medidor de antenas} & Medición S11: ROE, RL, impedancia, Smith, gráfica. \\
+\textbf{Gráfica ROE} & Curva de ROE frente a la frecuencia. \\
+\textbf{Medidor de cables} & Coaxial: $Z_0$, VF y longitud. \\
+\textbf{Calibrar} & Calibración de 1 y 2 puertos. \\
+\textbf{Filtros S21} & Respuesta en transmisión de un pasabanda. \\
+\textbf{Multibanda} & Mejor ROE por banda sobre el rango calibrado. \\
+\textbf{Profi S11} & S11 en pérdidas de retorno (LOGMAG) y en fase. \\
+\textbf{Medidor LC} & L o C aproximado desde la reactancia. \\
+\textbf{Ajustes} & Ajustes, unidades, bandas, temas, almacenamiento. \\
+\textbf{Tema} & Color de la interfaz (Noche / Clásico / Día). \\
+\textbf{Firmware} & Información y actualización (modo DFU). \\
+\bottomrule
+\end{tabular}
+
+\subsection{Temas de color}
+En \textbf{Ajustes $\to$ Tema} (o en el menú \textbf{Tema}) eliges \textbf{Noche}
+(ámbar sobre negro, ideal en el campo de noche), \textbf{Clásico} (verde, clásico de
+los NanoVNA) o \textbf{Día} (claro, para exteriores con sol). El ajuste queda guardado.
+
+\section{Calibración}
+\label{sec:cal}
+
+La calibración elimina las causas de las adaptadores y del cable de prueba, para que
+la medida refleje solo el dispositivo bajo prueba. \textbf{Sin calibrar, los números
+no valen.}
+
+\subsection{Kit de calibración}
+\begin{itemize}[leftmargin=1.2em]
+  \item \textbf{ABIERTO:} conector abierto (se mide su capacitive parásita).
+  \item \textbf{CORTO:} conector corto.
+  \item \textbf{CARGA (dummy load):} carga exacta de 50~ohm.
+  \item \textbf{PUENTE (THRU):} pieza hembra-hembra que une CH0 y CH1 (para S21).
+  \item \textbf{SIN NADA (ISOLN):} ambos puertos con cargas de 50~ohm, separados
+        (para medir la fuga entre puertos en S21).
+\end{itemize}
+
+\begin{center}
+\includegraphics[width=0.42\linewidth]{calibracion-2puertos.png}
+\\ \small\textit{Calibración de 2 puertos: paso 1 de 5 (ABIERTO).}
+\end{center}
+
+\subsection{Calibración de 1 puerto (S11)}
+Para medir antenas (S11) basta con OSL en CH0: \textbf{Calibrar}, elige la banda, y
+conecta en sucesión ABIERTO, CORTO y CARGA (dummy load) en CH0. Confirma y guarda en
+una ranura.
+
+\subsection{Calibración de 2 puertos (S21, filtros)}
+\label{sec:cal2p}
+Para medidas en transmisión (S21) hace falta la calibración completa de \textbf{5
+pasos}, que habilita la corrección de transmisión:
+\begin{enumerate}[leftmargin=1.4em]
+  \item \textbf{ABIERTO} en CH0.
+  \item \textbf{CORTO} en CH0.
+  \item \textbf{CARGA} (dummy load) en CH0.
+  \item \textbf{SIN NADA} (ISOLN): carga de 50~ohm en CH0 y CH1 a la vez.
+  \item \textbf{PUENTE} (THRU): conecta CH0 con CH1 con un puente.
+\end{enumerate}
+Al terminar, el firmware calcula los términos de error y el S21 queda corregido.
+\textbf{Recalibra cada vez que cambies de rango de frecuencia o de configuración de
+puertos.}
+
+\section{Medición de antenas (S11)}
+
+En \textbf{Medidor de antenas} eliges la banda (HF o VHF/UHF) y el rango. La pantalla
+muestra:
+\begin{itemize}[leftmargin=1.2em]
+  \item \textbf{ROE} actual en la frecuencia del marcador (lo ideal $\le 1.5$;
+        $\le 2$ aceptable para mucho uso con HF).
+  \item \textbf{Pérdidas de retorno} (dB): más dB = mejor adaptación.
+  \item \textbf{Impedancia} $R + jX$ en ohm, y \textbf{carta de Smith}.
+  \item \textbf{Gráfica de ROE} frente a la frecuencia, con el trazo de la medida.
+\end{itemize}
+
+\textbf{Flujo típico:} calibra OSL en la banda, conecta la antena en CH0, mira la ROE
+en la frecuencia de interés y usa el pulsador para mover el marcador al mínimo.
+\textbf{Z EN OBJETIVO} indica cuándo la impedancia apunta a 50 ohm resistivo.
+
+\subsection{Consejos de medición}
+\begin{itemize}[leftmargin=1.2em]
+  \item Usa un \textbf{dummy load} de 50 ohm para comprobar que la calibración es buena.
+  \item Mantén los cables de prueba cortos y separados del cuerpo al calibrar.
+  \item La ROE se mide con el aparato \textbf{lejos de masas metálicas} y con la
+        antena en su condición de uso (altura, entorno).
+\end{itemize}
+
+\section{Medición de filtros (S21)}
+\label{sec:s21}
+
+Para filtros pasabanda (SAW, de cavidad, IPF, etc.) se mide la \textbf{transmisión}:
+el filtro va \textbf{entre CH0 y CH1}.
+
+\begin{enumerate}[leftmargin=1.4em]
+  \item Haz la \textbf{calibración de 2 puertos} (\S\ref{sec:cal2p}).
+  \item Entra en \textbf{Filtros S21}: verás la respuesta S21 en LOGMAG (dB).
+  \item Conecta la entrada del filtro a CH0 y la salida a CH1.
+  \item Lee las \textbf{pérdidas de inserción} en la banda pasante y la
+        \textbf{anchura de banda a $-3$ dB} con los marcadores.
+\end{enumerate}
+
+\begin{center}
+\includegraphics[width=0.42\linewidth]{s21-filtros.png}
+\\ \small\textit{Filtros S21: traza de un pasabanda con el doble marcador.}
+\end{center}
+
+\textbf{Doble marcador:} un toque en la gráfica coloca el marcador 2 (el pulsador
+mueve el 1). La lectura $\Delta$ da la separación en frecuencia y en dB: coloca un
+marcador en cada $-3$ dB y $\Delta f$ es la anchura de banda.
+
+\section{Multibanda}
+\label{sec:mband}
+
+En \textbf{Multibanda} se barre un rango ancho calibrado y se muestra una \textbf{tabla
+del mejor ROE por banda} (160 m, 80 m, 40 m, \dots). Útil para ver de un vistazo en
+qué bandas está adaptada una antena multibanda.
+
+\begin{itemize}[leftmargin=1.2em]
+  \item Para que la tabla sea útil, calibra primero un \textbf{rango ancho}
+        (p.\,ej. HF ALL) y luego entra en Multibanda.
+  \item Cada banda muestra su ROE mínimo y un color (verde = bien, rojo = ROE alto).
+\end{itemize}
+
+\begin{center}
+\includegraphics[width=0.42\linewidth]{multibanda.png}
+\\ \small\textit{Multibanda: mejor ROE por banda.}
+\end{center}
+
+\section{Profi-lite (S11 en LOGMAG y fase)}
+\label{sec:profi}
+
+\textbf{Profi S11} muestra la reflexión en dos formatos, conmutables:
+\textbf{LOGMAG} (pérdidas de retorno en dB, como un analizador de spectrum) y
+\textbf{FASE}. Sirve para ver la respuesta de antenas y filtros en reflexión con
+más detalle que la ROE sola.
+
+\begin{center}
+\includegraphics[width=0.6\linewidth]{profi-s11.png}
+\\ \small\textit{Profi-lite: S11 en LOGMAG (izq.) y en fase (der.).}
+\end{center}
+
+\section{Medidor LC}
+\label{sec:lc}
+
+\textbf{Medidor LC} estima \textbf{L} o \textbf{C} a partir de la reactancia medida en
+el marcador (componente conectada en CH0):
+\begin{itemize}[leftmargin=1.2em]
+  \item Reactancia inductiva ($X>0$) $\Rightarrow$ \textbf{L} en $\mu$H.
+  \item Reactancia capacitiva ($X<0$) $\Rightarrow$ \textbf{C} en pF.
+\end{itemize}
+
+\textbf{Limitaciones (v1):} es una medida aproximada; calibra OSL antes y usa
+frecuencias donde la reactancia sea clara. Para valores precisos de componentes,
+un LC-metro dedicado es preferible.
+
+\begin{center}
+\includegraphics[width=0.42\linewidth]{medidor-lc.png}
+\\ \small\textit{Medidor LC: reactancia y L/C estimados en el marcador.}
+\end{center}
+
+\section{Medidor de cables (coaxial)}
+\label{sec:cable}
+
+En \textbf{Medidor de cables} caracterizas un coaxial conectado en CH0 (extremo
+lejos abierto o con la carga correspondiente):
+\begin{itemize}[leftmargin=1.2em]
+  \item \textbf{$Z_0$:} impedancia de onda del cable (con abierto y corto se estima;
+        la mayoría es de 50 u 75 ohm).
+  \item \textbf{VF (factor de velocidad):} velocidad de propagación del dieléctrico.
+  \item \textbf{Longitud:} si introducies la longitud real, el firmware la combina
+        con el VF; «la longitud usa el VF del coax».
+\end{itemize}
+Sirve para saber qué coaxial tienes, su VF y su longitud eléctrica, y para
+detectar pérdidas («Dummy load, coaxial con pérdidas» avisa de un coax mal
+terminado).
+
+\section{Marcadores}
+\begin{itemize}[leftmargin=1.2em]
+  \item \textbf{Marcador 1:} se mueve con el pulsador (jog).
+  \item \textbf{Marcador 2:} se coloca con \textbf{un toque} en la gráfica.
+  \item \textbf{Lectura $\Delta$:} separación en frecuencia y en dB entre marcadores
+        (para anchuras de banda, crestas, etc.).
+\end{itemize}
+
+\section{Ajustes y almacenamiento}
+\begin{itemize}[leftmargin=1.2em]
+  \item \textbf{Ranuras de calibración:} guarda varias calibraciones (por banda o por
+        kit) y cámbialas sin rehacerlas.
+  \item \textbf{Unidades y bandas:} unidades de ROE/impedancia y rango de frecuencia.
+  \item \textbf{Tema:} color de la interfaz.
+  \item \textbf{Almacén:} guarda/recupera ajustes y calibraciones en flash.
+\end{itemize}
+
+\section{Actualizar el firmware (DFU)}
+\label{sec:dfu}
+El aparato entra en \textbf{modo DFU} (bootloader STM32) desde el menú
+\textbf{Firmware} (pulsa dos veces) o por hardware (BOOT0 + reset). En PC se flashea
+con \texttt{dfu-util}:
+\begin{itemize}[leftmargin=1.2em]
+  \item Copia de seguridad: \texttt{dfu-util -d 0483:df11 -a 0
+        -s 0x08000000:131072 -U backup.bin}
+  \item Flashear: \texttt{dfu-util -d 0483:df11 -a 0
+        -s 0x08000000:leave -D firmware.bin}
+\end{itemize}
+En Windows el dispositivo DFU necesita el driver \textbf{WinUSB} (vía Zadig).
+\textbf{No toques los Option Bytes.}
+
+\section{Solución de problemas}
+\begin{tabular}{@{}p{0.34\linewidth}p{0.6\linewidth}@{}}
+\toprule
+\textbf{Síntoma} & \textbf{Qué hacer} \\
+\midrule
+ROE alta en todo & Recalibra OSL; revisa el dummy load y los puentes. \\
+Medidas inestables & Batería cargada; conectores SMA limpios y apretados. \\
+S21 sin trazo & Falta la calibración de 2 puertos (\S\ref{sec:cal2p}); filtro entre CH0 y CH1. \\
+«VF improbable» & Revisa la longitud introducida del coaxial. \\
+La ROE no baja & La antena está lejos de su resonancia o el entorno la pierde. \\
+\bottomrule
+\end{tabular}
+
+\section{Cuidados}
+\begin{itemize}[leftmargin=1.2em]
+  \item Nunca conectes \textbf{transmisión} ni tensión a CH0/CH1.
+  \item No sobrepases la potencia de entrada máxima del hardware.
+  \item Guardar el aparato seco y lejos de golpes; los SMA son frágiles.
+\end{itemize}
+
+\appendix
+\section{Glosario rápido}
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{ROE / SWR} & Relación de onda estacionaria (adaptación). 1:1 = perfecta. \\
+\textbf{RL} & Pérdidas de retorno (dB); más dB = mejor adaptación. \\
+\textbf{S11 / S21} & Reflexión (CH0) / transmisión (CH0$\to$CH1). \\
+\textbf{Dummy load} & Carga de 50 ohm sin radiar (para calibrar en carga). \\
+\textbf{THRU / ISOLN} & Puente CH0-CH1 / ambas cargas (cal. de 2 puertos). \\
+\textbf{VF} & Factor de velocidad del coaxial. \\
+\textbf{LOGMAG} & Magnitud en dB (20 log\textsubscript{10}|S|). \\
+\bottomrule
+\end{tabular}
+
+\end{document}
