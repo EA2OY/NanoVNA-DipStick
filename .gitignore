@@ -9,3 +9,7 @@ python
 TAGS
 .emacs-dirvars
 *png
+
+# Capturas del fork (README y manuales)
+!assets/
+!assets/*.png
