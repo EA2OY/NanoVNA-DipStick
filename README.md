@@ -8,7 +8,7 @@
 
 Elige una banda, lee la ROE en grande y mira si toca alargar o acortar.
 
-[![Instalar](https://img.shields.io/badge/Instalar-Paso%20a%20paso-ffb000?style=for-the-badge&logo=stmicroelectronics&logoColor=white)](#-instalar)
+[![Descargar la ES 0.18](https://img.shields.io/badge/ES%200.18-Descargar-ffb000?style=for-the-badge&logo=github&logoColor=white)](https://github.com/EA2OY/NanoVNA-DipStick/releases/tag/lite-es-0.18)
 [![Manual de usuario](https://img.shields.io/badge/Manual-PDF-1e5aa0?style=for-the-badge&logo=readthedocs&logoColor=white)](docs/manual-es.pdf)
 [![Ko-fi](https://img.shields.io/badge/Ko--fi-Invítame%20a%20un%20café-ff5e5b?style=for-the-badge&logo=kofi&logoColor=white)](https://ko-fi.com/ea2oy)
 
@@ -103,17 +103,7 @@ Los detalles técnicos están en el [CHANGELOG](CHANGELOG.md).
 
 ## 🚀 Instalar
 
-De momento **no hay un `.bin` para descargar**: hay que compilarlo. Los `.bin` del proyecto original funcionan en el H, pero están en inglés y no llevan lo de arriba.
-
-**1. Compila.** Necesitas `git`, `make` y `arm-none-eabi-gcc` (probado con la 13.2):
-
-```
-git clone https://github.com/EA2OY/NanoVNA-DipStick.git
-cd NanoVNA-DipStick
-make TARGET=F072 SMITH=1
-```
-
-Sale `build/H.bin`, de unos 93 KB. **No quites `SMITH=1`**: sin él, el firmware no cabe en el chip.
+**1. Descarga** [`NanoVNA-H_DipStick-Lite-ES-0.18.bin`](https://github.com/EA2OY/NanoVNA-DipStick/releases/download/lite-es-0.18/NanoVNA-H_DipStick-Lite-ES-0.18.bin) e instala [`dfu-util`](https://dfu-util.sourceforge.net/). Los comandos de abajo se ejecutan en la carpeta donde esté el `.bin`.
 
 **2. Entra en modo DFU.** Apaga el NanoVNA, mantén pulsado el jog y enciéndelo. La pantalla se queda oscura: es lo normal. Conéctalo por USB con un cable de datos.
 
@@ -126,7 +116,7 @@ dfu-util -d 0483:df11 -a 0 -s 0x08000000:131072 -U h-backup.bin
 **4. Graba.**
 
 ```
-dfu-util -d 0483:df11 -a 0 -s 0x08000000:leave -D build/H.bin
+dfu-util -d 0483:df11 -a 0 -s 0x08000000:leave -D NanoVNA-H_DipStick-Lite-ES-0.18.bin
 ```
 
 Si algo sale mal, vuelve al modo DFU y graba `h-backup.bin` con el mismo comando del paso 4.
@@ -146,7 +136,24 @@ Si algo sale mal, vuelve al modo DFU y graba `h-backup.bin` con el mismo comando
 
 **No toques nunca los Option Bytes** (`alt 1`): pueden bloquear el chip.
 
-La [guía paso a paso del original](INSTALL-Lite.md) (en inglés) lo explica con más calma. Cambia su `.bin` por el tuyo.
+La [guía paso a paso del original](INSTALL-Lite.md) (en inglés) lo explica con más calma. Cambia su `.bin` por el de esta versión.
+
+</details>
+
+<details>
+<summary><b>Compilarlo tú</b></summary>
+
+<br>
+
+Necesitas `git`, `make` y `arm-none-eabi-gcc` (probado con la 13.2):
+
+```
+git clone https://github.com/EA2OY/NanoVNA-DipStick.git
+cd NanoVNA-DipStick
+make TARGET=F072 SMITH=1
+```
+
+Sale `build/H.bin`, de unos 93 KB. **No quites `SMITH=1`**: sin él, el firmware no cabe en el chip.
 
 </details>
 
@@ -206,7 +213,7 @@ El mérito de la base es de **Dude Tested**: también puedes [apoyar al autor or
 - **Approximate L/C meter**
 - **Three colour themes**
 
-It runs on my own NanoVNA-H, but the accuracy of the S21 and L/C readings has not been checked against another instrument. There is no ready-made `.bin` yet: build it with `make TARGET=F072 SMITH=1`, back up your unit, then flash `build/H.bin` with `dfu-util` as shown in [Instalar](#-instalar).
+It runs on my own NanoVNA-H, but the accuracy of the S21 and L/C readings has not been checked against another instrument. [Download the `.bin`](https://github.com/EA2OY/NanoVNA-DipStick/releases/tag/lite-es-0.18), back up your unit, then flash it with `dfu-util` as shown in [Instalar](#-instalar).
 
 [User manual (PDF)](docs/manual-en.pdf) · [Original README](docs/README-original-en.md) · [Original project](https://github.com/HamRadioDude/NanoVNA-DipStick)
 
