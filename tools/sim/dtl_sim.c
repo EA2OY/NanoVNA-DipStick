@@ -531,6 +531,13 @@ int main(int argc, char **argv) {
   attached = PART_OPEN; keyl("MEDIR"); expect("an OPEN at the SHORT step is caught", L.cal_warn == 1 && L.cal_step == 1);
   attached = PART_SHORT; keyl("MEDIR"); attached = PART_LOAD; keyl("MEDIR");
   keyl("MEDIR"); keyl("MEDIR"); expect("calibrated and saved", L.view == LV_CAL_DONE && !L.cal_bad && slot_used[0]); screen("cal_done");
+  printf("1b2. Multibanda: mejor SWR por banda sobre la cal HF\n");
+  {
+    attached = PART_ANTENNA;
+    l_go(LV_MENU, 0); L.sel = LM_MBAND; push();
+    expect("Multibanda abre la tabla (cal HF activa)", L.view == LV_MBAND);
+    L.dirty = true; screen("mband");
+  }
   printf("1a2. The same part twice, then IGNORE: no calibration may be saved from it\n");
   { bool keep = slot_used[0]; properties_t ks = slots[0];
     slot_used[0] = false;
@@ -844,7 +851,7 @@ int main(int argc, char **argv) {
   }
   // issue #97: the settings live under Settings, as on the H4
   for (int g = 0; g < 4 && L.view != LV_MENU; g++) long_push();
-  expect("main menu: the screens, Calibrate, then Settings", l_list_len() == LM_MAIN_N && !strcmp(l_menu_label(LM_MAIN_N - 1), "Ajustes") && LM_MAIN_N <= L_ROWS + 2);   // +Filtros S21: el menú principal crece a 10
+  expect("main menu: the screens, Calibrate, then Settings", l_list_len() == LM_MAIN_N && !strcmp(l_menu_label(LM_MAIN_N - 1), "Ajustes") && LM_MAIN_N <= L_ROWS + 3);   // +Filtros S21 +Multibanda: el menú principal crece a 11
   L.sel = LM_SET; push(); expect("Settings opens its own list", L.view == LV_SETTINGS && L.sel == 0 && l_list_len() == LM_SET_N);
   expect("Settings lists Generator to About", !strcmp(l_set_label(0), "Generador") && !strcmp(l_set_label(LM_SET_N - 1), "Acerca de"));
   long_push(); expect("long push in Settings: the main menu, on Settings", L.view == LV_MENU && L.sel == LM_SET);
