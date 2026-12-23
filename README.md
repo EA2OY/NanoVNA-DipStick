@@ -173,7 +173,7 @@ Cada rango se calibra una vez y se guarda: **HF** (1,5–31 MHz), **VHF/UHF** (4
 
 | | |
 | :--- | :--- |
-| 📕 [Manual de usuario](docs/manual-es.pdf) | Todas las pantallas, paso a paso |
+| 📕 [Manual de usuario](docs/manual-es.pdf) | Calibración, antenas, filtros, LC y cables |
 | 📗 [User manual](docs/manual-en.pdf) | El mismo, en inglés |
 | 📝 [CHANGELOG](CHANGELOG.md) | Qué cambia frente al original |
 | 🗂️ [README original, en español](docs/README-original-es.md) | H4, F V2, mapa del código y simulador |
